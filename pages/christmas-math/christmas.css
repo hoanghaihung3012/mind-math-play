@@ -13,7 +13,6 @@
   --mono: "DM Mono", monospace;
 }
 
-* { box-sizing: border-box; }
 html, body { min-width: 320px; min-height: 100%; margin: 0; }
 body {
   overflow-x: hidden;
@@ -26,8 +25,6 @@ body {
     linear-gradient(145deg, #102c22, #061811 66%);
   background-size: auto, 56px 56px, 56px 56px, auto;
 }
-button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }

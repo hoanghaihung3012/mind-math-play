@@ -6,16 +6,17 @@
   <meta name="description" content="Interactive mathematics where ideas become motion, sound and play.">
   <meta name="theme-color" content="#05091e">
   <title>Mind Math Play</title>
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="shared/css/base.css">
+  <link rel="stylesheet" href="pages/home/home.css">
 </head>
 <body>
   <header class="home-header">
     <a class="brand" href="./" aria-label="Mind Math Play home">
-      <img src="assets/logo.svg" alt="" width="36" height="36">
+      <img src="assets/images/logo.svg" alt="" width="36" height="36">
       <span>Mind Math Play</span>
     </a>
     <div class="header-actions">
@@ -45,7 +46,7 @@
       </div>
 
       <div class="mascot" aria-label="Mr. Sigma">
-        <img class="sigma-body" src="assets/mr-sigma-corner-preview.png" alt="Mr. Sigma" width="420" height="420">
+        <img class="sigma-body" src="assets/images/mr-sigma-corner-preview.png" alt="Mr. Sigma" width="420" height="420">
         <div class="mascot-copy">
           <span class="mascot-label" data-i18n="mascotLabel">YOUR MATH GUIDE</span>
           <strong>Mr. Sigma</strong>
@@ -62,7 +63,7 @@
       </div>
 
       <div class="feature-list">
-        <a class="feature-card feature-active" href="function-sound.html">
+        <a class="feature-card feature-active" href="pages/function-sound/">
           <div class="feature-number">01</div>
           <div class="feature-visual sound-visual" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -78,7 +79,7 @@
           </div>
         </a>
 
-        <a class="feature-card feature-active" href="fourier-drawing.html">
+        <a class="feature-card feature-active" href="pages/fourier-drawing/">
           <div class="feature-number">02</div>
           <div class="feature-visual fourier-visual" aria-hidden="true">
             <span class="circle-one"></span><span class="circle-two"></span><span class="fourier-dot"></span>
@@ -94,7 +95,7 @@
           </div>
         </a>
 
-        <a class="feature-card feature-active" href="symbol-bands.html">
+        <a class="feature-card feature-active" href="pages/symbol-bands/">
           <div class="feature-number">03</div>
           <div class="feature-visual simulation-visual" aria-hidden="true">
             <span>∑</span><span>∞</span><span>π</span>
@@ -110,7 +111,7 @@
           </div>
         </a>
 
-        <a class="feature-card feature-active feature-christmas" href="christmas-math.html">
+        <a class="feature-card feature-active feature-christmas" href="pages/christmas-math/">
           <div class="feature-number">04</div>
           <div class="feature-visual christmas-visual" aria-hidden="true">
             <span class="xmas-star">✦</span>
@@ -140,6 +141,6 @@
     <a href="https://github.com/hoanghaihung3012/mind-math-play" target="_blank" rel="noopener">GitHub ↗</a>
   </footer>
 
-  <script type="module" src="js/home.js"></script>
+  <script type="module" src="pages/home/home.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { compile, lhsMathML, parseNumber, ParseError, parseTree, toMathML } from './parser.js';
+import { compile, lhsMathML, parseNumber, ParseError, parseTree, toMathML } from '../../shared/js/parser.js';
 import { sampleFunction, noteName, pitchOf, renderSweep, toWav } from './sound.js';
 import { createGraph } from './graph.js';
 

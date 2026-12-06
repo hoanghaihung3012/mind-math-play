@@ -14,7 +14,6 @@
   --mono: "DM Mono", monospace;
 }
 
-* { box-sizing: border-box; }
 html { min-width: 320px; min-height: 100%; background: var(--bg); }
 body {
   min-height: 100vh;
@@ -29,8 +28,6 @@ body {
     var(--bg);
   background-size: 72px 72px, 72px 72px, auto, auto;
 }
-button, input { color: inherit; font: inherit; }
-button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
 .topbar {

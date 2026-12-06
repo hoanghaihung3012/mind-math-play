@@ -6,17 +6,18 @@
   <meta name="description" content="Explore how rotating circles and the discrete Fourier transform redraw country outlines.">
   <meta name="theme-color" content="#05091e">
   <title>Fourier Transform Drawing · Mind Math Play</title>
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/images/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/fourier.css">
+  <link rel="stylesheet" href="../../shared/css/base.css">
+  <link rel="stylesheet" href="fourier.css">
 </head>
 <body>
   <div class="fourier-app">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Mind Math Play home">
-        <img src="assets/logo.svg" alt="" width="34" height="34">
+      <a class="brand" href="../../" aria-label="Mind Math Play home">
+        <img src="../../assets/images/logo.svg" alt="" width="34" height="34">
         <b>Mind Math Play</b><span class="tag">FOURIER</span>
       </a>
       <div class="header-copy">
@@ -153,8 +154,8 @@
     </div>
     <div class="error-message" id="error-message" role="alert" hidden></div>
   </div>
-  <script src="vendor/d3/d3.min.js"></script>
-  <script src="vendor/d3/topojson-client.min.js"></script>
-  <script type="module" src="js/fourier.js"></script>
+  <script src="../../vendor/d3/d3.min.js"></script>
+  <script src="../../vendor/d3/topojson-client.min.js"></script>
+  <script type="module" src="fourier.js"></script>
 </body>
 </html>

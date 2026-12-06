@@ -654,7 +654,7 @@ async function init() {
   setupDrawingGrid();
   bindControls();
   try {
-    const response = await fetch('assets/countries-110m.json');
+    const response = await fetch('../../assets/data/countries-110m.json');
     if (!response.ok) throw new Error(`Map request failed: ${response.status}`);
     setupGlobe(await response.json());
     requestAnimationFrame(() => elements.loading.classList.add('done'));

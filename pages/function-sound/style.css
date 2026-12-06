@@ -32,7 +32,7 @@
   color-scheme: light;
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; color: var(--ink); font-family: var(--font-ui); }
 html {
   background:
@@ -43,10 +43,7 @@ html {
   background-size: 72px 72px, 72px 72px, auto, auto;
 }
 body { overflow: hidden; overscroll-behavior: none; }
-button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--magenta); outline-offset: 2px; }
-[hidden] { display: none !important; }
 .grad-text { background: linear-gradient(90deg, var(--cyan), #7addca, var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", math; }
 

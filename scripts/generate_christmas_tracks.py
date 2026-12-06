@@ -10,7 +10,7 @@ from pathlib import Path
 
 SAMPLE_RATE = 22050
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets"
+OUT = ROOT / "assets" / "audio"
 
 TRACKS = {
     "jingle-bells.wav": {

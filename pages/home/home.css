@@ -14,7 +14,6 @@
   --mono: "DM Mono", monospace;
 }
 
-* { box-sizing: border-box; }
 html { min-height: 100%; background: var(--bg); }
 body {
   min-width: 320px;
@@ -32,8 +31,6 @@ body {
 }
 
 a { color: inherit; }
-button { color: inherit; font: inherit; }
-
 .home-header {
   height: 84px;
   padding: 0 clamp(24px, 4.2vw, 72px);

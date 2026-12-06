@@ -39,27 +39,20 @@ python3 -m http.server 5173
 ## Project layout
 
 ```
-index.html          bilingual project homepage
-function-sound.html playable Function Sound page; loads p5 + Manim.js
-fourier-drawing.html interactive D3 globe and Fourier country drawing page
-symbol-bands.html  interactive math symbol band builder and morph stage
-christmas-math.html Christmas graph dancer with synchronized original audio
-css/home.css        homepage visual system and responsive layout
-css/style.css       Function Sound theme and responsive layout
-css/fourier.css     Fourier page theme and responsive two-panel layout
-css/symbol-bands.css symbol library, bands and morph animation theme
-css/christmas.css Christmas stage, garland, snow and music controls
-js/home.js          homepage language switch
-js/fourier.js       country map, DFT coefficients, epicycles and controls
-js/symbol-bands.js  symbol selection, band state and morph playback
-js/christmas.js     Christmas shape functions, beat animation and audio sync
-scripts/generate_christmas_tracks.py reproducible synth fallback for O Christmas Tree
-js/parser.js        formula -> AST -> closure (no eval), plus MathML output
-js/sound.js         sampling, pitch mapping, sweep rendering and WAV export
-js/graph.js         p5 sketch: grid, Manim.js axes, gradient curve, playhead, scrubbing
-js/app.js           UI state, presets, audio playback, share and theme
-vendor/Manim.js     git submodule (JazonJiao/Manim.js)
-vendor/d3           local D3 and TopoJSON runtime used by the static site
+index.html                       site entrypoint
+pages/home/                      homepage styles and language switch
+pages/function-sound/            Function Sound page, UI, graph and audio
+pages/fourier-drawing/           Fourier country drawing page
+pages/symbol-bands/              symbol library and morphing studio
+pages/christmas-math/             Christmas graph page and audio controls
+shared/css/base.css              shared base styles
+shared/js/parser.js              shared formula parser and MathML renderer
+assets/images/                   logos and illustrations
+assets/audio/                    music tracks
+assets/data/                     local map geometry
+scripts/generate_christmas_tracks.py reproducible synth fallback
+vendor/Manim.js                  git submodule (JazonJiao/Manim.js)
+vendor/d3                        local D3 and TopoJSON runtime
 ```
 
 ## Deploy
