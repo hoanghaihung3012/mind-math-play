@@ -216,6 +216,23 @@ body {
 .transport-copy { display: flex; flex-direction: column; gap: 6px; }
 .transport-copy span { color: var(--cyan); font: 500 9px/1 var(--mono); letter-spacing: .13em; }
 .transport-copy strong { color: #a6aec1; font-size: 12px; font-weight: 500; }
+.transport-actions { display: flex; align-items: center; gap: 8px; }
+.sound-button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(124,151,197,.055);
+  color: #aeb5c8;
+}
+.sound-button:hover { border-color: rgba(53,212,236,.4); color: var(--ink); background: rgba(53,212,236,.08); }
+.sound-button svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+.sound-button svg path:first-child { fill: currentColor; stroke: none; }
+.sound-off-icon, .sound-button[aria-pressed="false"] .sound-on-icon { display: none; }
+.sound-button[aria-pressed="false"] .sound-off-icon { display: block; }
 .play-button {
   min-width: 174px;
   height: 52px;
@@ -269,6 +286,7 @@ body {
   .studio { padding: 28px 16px 20px; }
   .transport { padding: 12px; }
   .transport-copy strong { max-width: 90px; line-height: 1.35; }
+  .sound-button { width: 42px; }
   .play-button { min-width: 145px; padding: 0 15px; }
 }
 @media (prefers-reduced-motion: reduce) {

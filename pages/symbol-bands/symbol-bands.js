@@ -1,3 +1,5 @@
+import { interpolateMorph, prepareMorph } from './glyph-morph.js';
+
 const SYMBOLS = [
   ['+', 'Plus', 'operators'], ['−', 'Minus', 'operators'], ['×', 'Multiply', 'operators'],
   ['÷', 'Divide', 'operators'], ['=', 'Equal', 'operators'], ['≠', 'Not equal', 'operators'],
@@ -86,11 +88,14 @@ let speed = 1;
 const positions = [0, 0, 0, 0];
 positions.all = { symbol: 0, band: 0 };
 const glyphCache = new Map();
+const MORPH_DURATION = 1180;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const tabs = document.querySelector('#band-tabs');
 const grid = document.querySelector('#symbol-grid');
 const stage = document.querySelector('#bands-stage');
 const playButton = document.querySelector('#play');
+const soundButton = document.querySelector('#sound');
 const speedInput = document.querySelector('#speed');
 const speedValue = document.querySelector('#speed-value');
 const stateLabel = document.querySelector('#transport-state');
@@ -98,8 +103,91 @@ const detailLabel = document.querySelector('#transport-detail');
 let morphFrame = 0;
 let morphVersion = 0;
 let displayedSymbol = '';
+let displayedContours = [];
+let displayedColor = '';
+let morph = null;
+let audioContext = null;
+let soundEnabled = true;
+let activeSoundNodes = [];
 
 const waitForFonts = document.fonts?.ready || Promise.resolve();
+
+async function unlockAudio() {
+  if (!soundEnabled) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  audioContext ||= new AudioContext();
+  if (audioContext.state === 'suspended') await audioContext.resume();
+}
+
+function stopSound() {
+  activeSoundNodes.forEach((node) => {
+    try {
+      node.stop();
+    } catch {
+      // A node that already ended cannot be stopped again.
+    }
+  });
+  activeSoundNodes = [];
+}
+
+function playMorphSound(symbol, duration) {
+  if (!soundEnabled || !audioContext || audioContext.state !== 'running') return;
+
+  stopSound();
+  const now = audioContext.currentTime;
+  const seconds = Math.max(.28, duration / 1000);
+  const symbolIndex = SYMBOLS.findIndex(([glyph]) => glyph === symbol);
+  const scale = [0, 3, 5, 7, 10, 12, 15, 17];
+  const root = 174.61;
+  const frequency = root * Math.pow(2, scale[symbolIndex % scale.length] / 12);
+  const master = audioContext.createGain();
+  master.gain.setValueAtTime(.0001, now);
+  master.gain.exponentialRampToValueAtTime(.16, now + .025);
+  master.gain.exponentialRampToValueAtTime(.0001, now + seconds);
+  master.connect(audioContext.destination);
+
+  const tone = audioContext.createOscillator();
+  const toneGain = audioContext.createGain();
+  tone.type = 'sine';
+  tone.frequency.setValueAtTime(frequency, now);
+  tone.frequency.exponentialRampToValueAtTime(frequency * 1.01, now + seconds);
+  toneGain.gain.setValueAtTime(.72, now);
+  toneGain.gain.exponentialRampToValueAtTime(.08, now + seconds);
+  tone.connect(toneGain).connect(master);
+
+  const overtone = audioContext.createOscillator();
+  const overtoneGain = audioContext.createGain();
+  overtone.type = 'triangle';
+  overtone.frequency.setValueAtTime(frequency * 2, now);
+  overtoneGain.gain.setValueAtTime(.18, now);
+  overtoneGain.gain.exponentialRampToValueAtTime(.015, now + seconds * .72);
+  overtone.connect(overtoneGain).connect(master);
+
+  const noiseLength = Math.ceil(audioContext.sampleRate * seconds);
+  const noiseBuffer = audioContext.createBuffer(1, noiseLength, audioContext.sampleRate);
+  const noiseData = noiseBuffer.getChannelData(0);
+  for (let index = 0; index < noiseLength; index += 1) {
+    noiseData[index] = (Math.random() * 2 - 1) * (1 - index / noiseLength);
+  }
+  const noise = audioContext.createBufferSource();
+  const filter = audioContext.createBiquadFilter();
+  const noiseGain = audioContext.createGain();
+  noise.buffer = noiseBuffer;
+  filter.type = 'bandpass';
+  filter.Q.value = .85;
+  filter.frequency.setValueAtTime(700, now);
+  filter.frequency.exponentialRampToValueAtTime(2800, now + seconds);
+  noiseGain.gain.setValueAtTime(.055, now);
+  noiseGain.gain.exponentialRampToValueAtTime(.0001, now + seconds);
+  noise.connect(filter).connect(noiseGain).connect(master);
+
+  [tone, overtone, noise].forEach((node) => {
+    node.start(now);
+    node.stop(now + seconds);
+  });
+  activeSoundNodes = [tone, overtone, noise];
+}
 
 function renderTabs() {
   tabs.innerHTML = `
@@ -128,6 +216,9 @@ function renderLibrary() {
 }
 
 function renderStage() {
+  cancelAnimationFrame(morphFrame);
+  const version = ++morphVersion;
+  morph = null;
   const band = currentBand();
   const symbol = currentSymbol();
   const [title, explanation, example] = SYMBOL_INFO[symbol];
@@ -151,7 +242,9 @@ function renderStage() {
   `;
   stage.classList.toggle('playing', playing);
   updateDetails();
-  waitForFonts.then(() => drawSymbol(symbol));
+  waitForFonts.then(() => {
+    if (version === morphVersion) drawSymbol(symbol);
+  });
 }
 
 function updateDetails() {
@@ -186,29 +279,27 @@ function sampleGlyph(symbol) {
   const context = canvas.getContext('2d', { willReadFrequently: true });
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = '#fff';
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
   context.font = '310px "DM Serif Display", Georgia, serif';
-  context.fillText(symbol, canvas.width / 2, canvas.height / 2 + 8);
+  const metrics = context.measureText(symbol);
+  context.fillText(
+    symbol,
+    canvas.width / 2 + (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2,
+    canvas.height / 2 + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2,
+  );
 
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-  const points = [];
-  for (let y = 0; y < canvas.height; y += 1) {
-    for (let x = 0; x < canvas.width; x += 1) {
-      if (pixels[(y * canvas.width + x) * 4 + 3] > 75) {
-        points.push([x - canvas.width / 2, y - canvas.height / 2]);
-      }
-    }
+  const alpha = new Uint8Array(canvas.width * canvas.height);
+  for (let index = 0; index < alpha.length; index += 1) {
+    alpha[index] = pixels[index * 4 + 3];
   }
-
-  const sorted = points.sort((a, b) => {
-    const angleA = Math.atan2(a[1], a[0]);
-    const angleB = Math.atan2(b[1], b[0]);
-    if (Math.abs(angleA - angleB) > .001) return angleA - angleB;
-    return (a[0] * a[0] + a[1] * a[1]) - (b[0] * b[0] + b[1] * b[1]);
-  });
-  glyphCache.set(symbol, sorted);
-  return sorted;
+  const contours = d3.contours().size([canvas.width, canvas.height]).thresholds([128])(alpha)[0]
+    .coordinates.flatMap((polygon) => polygon.map((ring, index) => ({
+      hole: index > 0,
+      points: ring.slice(0, -1).map(([x, y]) => [x - canvas.width / 2, y - canvas.height / 2]),
+    })));
+  if (!contours.length) throw new Error(`Unable to trace the glyph "${symbol}".`);
+  glyphCache.set(symbol, contours);
+  return contours;
 }
 
 function fitCanvas(canvas) {
@@ -223,30 +314,41 @@ function fitCanvas(canvas) {
   return { width, height, ratio };
 }
 
-function drawPoints(points, progress = 1) {
+function drawContours(contours, color) {
   const canvas = stage.querySelector('.morph-canvas');
   if (!canvas) return;
+  displayedContours = contours;
+  displayedColor = color;
+  stage.querySelector('.morph-band').style.setProperty('--band-color', color);
   const { width, height, ratio } = fitCanvas(canvas);
   const context = canvas.getContext('2d');
-  const band = currentBand();
-  const scale = Math.min(width / 520, height / 420) * .59;
-  const spread = 1 + (1 - progress) * .04;
+  const scale = Math.min(width / 520, height / 420) * .8;
 
   context.clearRect(0, 0, width, height);
   context.save();
   context.translate(width / 2, height / 2);
   context.scale(scale, scale);
-  context.fillStyle = band.color;
-  context.globalCompositeOperation = 'lighter';
-  context.shadowColor = band.color;
-  context.shadowBlur = 1.2 / scale;
-  context.beginPath();
-  points.forEach(([x, y], index) => {
-    const radius = 1.18 / ratio;
-    context.moveTo(x * spread + radius, y * spread);
-    context.arc(x * spread, y * spread, radius, 0, Math.PI * 2);
+  context.fillStyle = color;
+  const outline = new Path2D();
+  const cutouts = new Path2D();
+  contours.forEach(({ points, hole }) => {
+    const path = hole ? cutouts : outline;
+    path.moveTo(points[0][0], points[0][1]);
+    for (let index = 1; index < points.length; index += 1) {
+      path.lineTo(points[index][0], points[index][1]);
+    }
+    path.closePath();
   });
-  context.fill();
+  context.shadowColor = color;
+  context.shadowBlur = 12 * ratio;
+  context.globalAlpha = .18;
+  context.fill(outline);
+  context.shadowBlur = 0;
+  context.globalAlpha = 1;
+  context.fill(outline);
+  // Holes must subtract ink, even when they cross an outline mid-morph.
+  context.globalCompositeOperation = 'destination-out';
+  context.fill(cutouts);
   context.restore();
 }
 
@@ -254,7 +356,7 @@ function drawSymbol(symbol) {
   displayedSymbol = symbol;
   const glyph = stage.querySelector('.glyph');
   if (glyph) glyph.textContent = symbol;
-  drawPoints(sampleGlyph(symbol));
+  drawContours(sampleGlyph(symbol), currentBand().color);
 }
 
 function updateSymbolCopy(symbol) {
@@ -272,40 +374,46 @@ function updateSymbolCopy(symbol) {
 function morphGlyph(bandElement, nextSymbol) {
   if (!bandElement) return;
   cancelAnimationFrame(morphFrame);
-  const version = ++morphVersion;
-  const fromPoints = sampleGlyph(displayedSymbol || nextSymbol);
-  const toPoints = sampleGlyph(nextSymbol);
-  const pointCount = Math.max(fromPoints.length, toPoints.length);
-  const from = Array.from({ length: pointCount }, (_, index) => fromPoints[index % fromPoints.length]);
-  const to = Array.from({ length: pointCount }, (_, index) => toPoints[index % toPoints.length]);
-  const duration = 920 / speed;
-  const startedAt = performance.now();
-  let copyChanged = false;
-
-  const frame = (now) => {
-    if (version !== morphVersion) return;
-    const raw = Math.min(1, (now - startedAt) / duration);
-    const progress = raw < .5
-      ? 4 * raw * raw * raw
-      : 1 - Math.pow(-2 * raw + 2, 3) / 2;
-    if (!copyChanged && raw >= .5) {
-      copyChanged = true;
-      updateSymbolCopy(nextSymbol);
-      displayedSymbol = nextSymbol;
-    }
-    drawPoints(from.map((point, index) => [
-      point[0] + (to[index][0] - point[0]) * progress,
-      point[1] + (to[index][1] - point[1]) * progress,
-    ]), progress);
-    if (raw < 1) morphFrame = requestAnimationFrame(frame);
-    else {
-      displayedSymbol = nextSymbol;
-      drawPoints(to);
-      const glyph = bandElement.querySelector('.glyph');
-      if (glyph) glyph.textContent = nextSymbol;
-    }
+  morphVersion += 1;
+  if (reducedMotion.matches) {
+    morph = null;
+    playMorphSound(nextSymbol, MORPH_DURATION / speed);
+    updateSymbolCopy(nextSymbol);
+    drawSymbol(nextSymbol);
+    return;
+  }
+  morph = {
+    pairs: prepareMorph(displayedContours, sampleGlyph(nextSymbol)),
+    nextSymbol,
+    mixColor: d3.interpolateRgb(displayedColor, currentBand().color),
+    raw: 0,
+    lastTime: performance.now(),
+    copyChanged: false,
   };
-  morphFrame = requestAnimationFrame(frame);
+  playMorphSound(nextSymbol, MORPH_DURATION / speed);
+  morphFrame = requestAnimationFrame(animateMorph);
+}
+
+function animateMorph(now) {
+  if (!morph || !playing) return;
+  morph.raw = Math.min(1, morph.raw + (now - morph.lastTime) * speed / MORPH_DURATION);
+  morph.lastTime = now;
+  const raw = morph.raw;
+  const progress = raw * raw * raw * (raw * (raw * 6 - 15) + 10);
+  drawContours(interpolateMorph(morph.pairs, progress), morph.mixColor(progress));
+  if (!morph.copyChanged && raw >= .5) {
+    morph.copyChanged = true;
+    updateSymbolCopy(morph.nextSymbol);
+    displayedSymbol = morph.nextSymbol;
+    stage.querySelector('.glyph').textContent = morph.nextSymbol;
+  }
+  if (raw < 1) {
+    morphFrame = requestAnimationFrame(animateMorph);
+  } else {
+    const symbol = morph.nextSymbol;
+    morph = null;
+    drawSymbol(symbol);
+  }
 }
 
 function advance() {
@@ -318,7 +426,6 @@ function advance() {
       BANDS.length - 1,
       Math.floor(positions.all.symbol / Math.ceil(band.symbols.length / BANDS.length)),
     );
-    element.style.setProperty('--band-color', BANDS[positions.all.band].color);
   } else {
     positions[activeBand] = (positions[activeBand] + 1) % band.symbols.length;
   }
@@ -330,7 +437,12 @@ function restartTimer() {
   if (playing) intervalId = setInterval(advance, 1800 / speed);
 }
 
-function setPlaying(next) {
+async function setPlaying(next) {
+  if (next) {
+    await waitForFonts;
+    await unlockAudio();
+  }
+  if (next === playing) return;
   playing = next;
   document.body.classList.toggle('is-playing', playing);
   playButton.classList.toggle('playing', playing);
@@ -338,14 +450,25 @@ function setPlaying(next) {
   playButton.querySelector('span').textContent = playing ? 'Pause morph' : 'Play morph';
   playButton.setAttribute('aria-label', playing ? 'Pause all bands' : 'Play all bands');
   stateLabel.textContent = playing ? 'MORPHING LIVE' : 'READY TO MORPH';
+  if (!playing) {
+    cancelAnimationFrame(morphFrame);
+    stopSound();
+  }
   restartTimer();
-  if (playing) advance();
+  if (playing) {
+    if (morph) {
+      morph.lastTime = performance.now();
+      playMorphSound(morph.nextSymbol, (1 - morph.raw) * MORPH_DURATION / speed);
+      morphFrame = requestAnimationFrame(animateMorph);
+    } else {
+      advance();
+    }
+  }
 }
 
 function selectBand(index) {
+  if (index === activeBand) return;
   activeBand = index;
-  cancelAnimationFrame(morphFrame);
-  morphVersion += 1;
   renderTabs();
   renderLibrary();
   renderStage();
@@ -367,7 +490,7 @@ function toggleSymbol(symbol) {
 }
 
 window.addEventListener('resize', () => {
-  if (displayedSymbol) drawPoints(sampleGlyph(displayedSymbol));
+  if (displayedContours.length) drawContours(displayedContours, displayedColor);
 });
 
 tabs.addEventListener('click', (event) => {
@@ -382,7 +505,7 @@ grid.addEventListener('click', (event) => {
 
 stage.addEventListener('click', (event) => {
   const band = event.target.closest('[data-band]');
-  if (band) selectBand(Number(band.dataset.band));
+  if (band) selectBand(band.dataset.band === 'all' ? 'all' : Number(band.dataset.band));
 });
 
 document.querySelector('#filters').addEventListener('click', (event) => {
@@ -395,12 +518,22 @@ document.querySelector('#filters').addEventListener('click', (event) => {
 
 document.querySelector('#symbol-search').addEventListener('input', renderLibrary);
 playButton.addEventListener('click', () => setPlaying(!playing));
+soundButton.addEventListener('click', async () => {
+  soundEnabled = !soundEnabled;
+  soundButton.setAttribute('aria-pressed', String(soundEnabled));
+  soundButton.setAttribute('aria-label', soundEnabled ? 'Mute sound' : 'Enable sound');
+  if (soundEnabled) {
+    await unlockAudio();
+    if (playing) playMorphSound(currentSymbol(), (morph ? 1 - morph.raw : 1) * MORPH_DURATION / speed);
+  } else {
+    stopSound();
+  }
+});
 
 speedInput.addEventListener('input', () => {
   speed = Number(speedInput.value);
   speedValue.textContent = `${speed.toFixed(1)}×`;
   document.documentElement.style.setProperty('--speed', speed);
-  renderStage();
   restartTimer();
 });
 
@@ -422,6 +555,10 @@ document.querySelector('#reset').addEventListener('click', () => {
   });
   renderLibrary();
   renderStage();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopSound();
 });
 
 renderTabs();

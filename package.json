@@ -5,7 +5,8 @@
   "description": "Type a formula and hear its graph. Built with p5.js and Manim.js.",
   "type": "module",
   "scripts": {
-    "start": "npx --yes serve -l 5173 ."
+    "start": "npx --yes serve -l 5173 .",
+    "test": "node --test"
   },
   "dependencies": {
     "d3": "^7.9.2",

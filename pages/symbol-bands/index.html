@@ -73,15 +73,27 @@
           <span id="transport-state">READY TO MORPH</span>
           <strong id="transport-detail">4 bands · 16 symbols</strong>
         </div>
-        <button class="play-button" id="play" type="button" aria-label="Play all bands">
-          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6z"></path></svg>
-          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"></path></svg>
-          <span>Play morph</span>
-        </button>
+        <div class="transport-actions">
+          <button class="sound-button" id="sound" type="button" aria-label="Mute sound" aria-pressed="true">
+            <svg class="sound-on-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 9v6h4l5 4V5L9 9H5z"></path>
+              <path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"></path>
+            </svg>
+            <svg class="sound-off-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 9v6h4l5 4V5L9 9H5zM17 9l5 6M22 9l-5 6"></path>
+            </svg>
+          </button>
+          <button class="play-button" id="play" type="button" aria-label="Play all bands">
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6z"></path></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"></path></svg>
+            <span>Play morph</span>
+          </button>
+        </div>
       </div>
     </section>
   </main>
 
+  <script src="../../vendor/d3/d3.min.js"></script>
   <script type="module" src="symbol-bands.js"></script>
 </body>
 </html>

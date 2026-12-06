@@ -2,7 +2,7 @@
 
 Type a formula and hear its graph. As the variable sweeps its range, the function's value becomes pitch: low values play at 100 Hz and high values at 2000 Hz.
 
-The homepage opens four playable experiences: Function Sound, Fourier Transform Drawing, Math Symbol Bands and Math in Christmas. Pages support English and Vietnamese, with the selected language saved locally. Built with plain HTML, CSS and JavaScript. The Function Sound graph is a [p5.js](https://p5js.org) sketch that uses animation helpers from [Manim.js](https://github.com/JazonJiao/Manim.js). Fourier Transform Drawing uses [D3](https://d3js.org), TopoJSON and Natural Earth geometry from `world-atlas`.
+The homepage opens four playable experiences: Function Sound, Fourier Transform Drawing, Math Symbol Bands and Math in Christmas. Pages support English and Vietnamese, with the selected language saved locally. Built with plain HTML, CSS and JavaScript. The Function Sound graph is a [p5.js](https://p5js.org) sketch that uses animation helpers from [Manim.js](https://github.com/JazonJiao/Manim.js). Fourier Transform Drawing uses [D3](https://d3js.org), TopoJSON and Natural Earth geometry from `world-atlas`. Math Symbol Bands also uses D3 to trace glyph outlines for canvas morphing.
 
 ## Features
 
@@ -14,7 +14,7 @@ The homepage opens four playable experiences: Function Sound, Fourier Transform 
 - A share link stored in the URL hash, and a dark/light theme
 - An interactive D3 globe with searchable country selection and smooth rotation
 - Discrete Fourier reconstruction of country outlines with adjustable circles, speed and detail
-- Four customizable symbol bands with stagger-free, continuously looping morph animations
+- Four customizable symbol bands with smooth, antialiased contour morphing loops, soft glow, and pause/speed controls that preserve the current shape
 - Eight Christmas math functions synchronized to a generated public-domain holiday tune
 - Four original arrangements of public-domain Christmas carols, selectable in the player
 
@@ -35,6 +35,8 @@ npm start            # npx serve on http://localhost:5173
 # or
 python3 -m http.server 5173
 ```
+
+Run the focused morph geometry tests with `npm test` (Node's built-in test runner).
 
 ## Project layout
 
