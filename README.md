@@ -1,8 +1,8 @@
-# Mind Math Play · Function Sound
+# Mind Math Play
 
 Type a formula and hear its graph. As the variable sweeps its range, the function's value becomes pitch: low values play at 100 Hz and high values at 2000 Hz.
 
-Built with plain HTML, CSS and JavaScript. The graph is a [p5.js](https://p5js.org) sketch that uses the animation helpers from [Manim.js](https://github.com/JazonJiao/Manim.js): `Arrow` for the growing axes, `Timer2` for the eased curve draw-in, and `frames()`.
+The homepage opens two playable experiences: Function Sound and Fourier Transform Drawing. Pages support English and Vietnamese, with the selected language saved locally. Built with plain HTML, CSS and JavaScript. The Function Sound graph is a [p5.js](https://p5js.org) sketch that uses animation helpers from [Manim.js](https://github.com/JazonJiao/Manim.js). Fourier Transform Drawing uses [D3](https://d3js.org), TopoJSON and Natural Earth geometry from `world-atlas`.
 
 ## Features
 
@@ -12,6 +12,8 @@ Built with plain HTML, CSS and JavaScript. The graph is a [p5.js](https://p5js.o
 - Built-in presets, random functions, play/stop, loop, and dragging across the graph to play it by hand
 - Sound settings for length and tone (bright or soft), plus `.wav` export
 - A share link stored in the URL hash, and a dark/light theme
+- An interactive D3 globe with searchable country selection and smooth rotation
+- Discrete Fourier reconstruction of country outlines with adjustable circles, speed and detail
 
 ## Run locally
 
@@ -34,13 +36,20 @@ python3 -m http.server 5173
 ## Project layout
 
 ```
-index.html          page markup; loads p5 + Manim.js, then js/app.js
-css/style.css       theme tokens and the responsive layout (phone / desktop)
+index.html          bilingual project homepage
+function-sound.html playable Function Sound page; loads p5 + Manim.js
+fourier-drawing.html interactive D3 globe and Fourier country drawing page
+css/home.css        homepage visual system and responsive layout
+css/style.css       Function Sound theme and responsive layout
+css/fourier.css     Fourier page theme and responsive two-panel layout
+js/home.js          homepage language switch
+js/fourier.js       country map, DFT coefficients, epicycles and controls
 js/parser.js        formula -> AST -> closure (no eval), plus MathML output
 js/sound.js         sampling, pitch mapping, sweep rendering and WAV export
 js/graph.js         p5 sketch: grid, Manim.js axes, gradient curve, playhead, scrubbing
 js/app.js           UI state, presets, audio playback, share and theme
 vendor/Manim.js     git submodule (JazonJiao/Manim.js)
+vendor/d3           local D3 and TopoJSON runtime used by the static site
 ```
 
 ## Deploy

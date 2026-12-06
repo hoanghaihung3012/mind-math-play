@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Explore how rotating circles and the discrete Fourier transform redraw country outlines.">
+  <meta name="theme-color" content="#05091e">
+  <title>Fourier Transform Drawing · Mind Math Play</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/fourier.css">
+</head>
+<body>
+  <div class="fourier-app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Mind Math Play home">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <b>Mind Math Play</b><span class="tag">FOURIER</span>
+      </a>
+      <div class="header-copy">
+        <span data-i18n="headerKicker">WAVES BECOME DRAWINGS</span>
+        <strong data-i18n="headerTitle">Choose a border. Watch circles trace it.</strong>
+      </div>
+      <button class="language-btn" id="language-toggle" type="button">EN / VI</button>
+    </header>
+
+    <main class="workspace">
+      <section class="world-panel" aria-labelledby="world-heading">
+        <div class="panel-heading">
+          <div>
+            <span class="section-index">01</span>
+            <div>
+              <p class="eyebrow" data-i18n="worldKicker">SELECT A SHAPE</p>
+              <h1 id="world-heading" data-i18n="worldTitle">Countries of the world</h1>
+            </div>
+          </div>
+          <span class="selected-code" id="selected-code">VNM</span>
+        </div>
+
+        <div class="globe-wrap">
+          <svg id="globe" role="img" aria-label="Interactive globe. Select a country or drag to rotate."></svg>
+          <div class="globe-grain" aria-hidden="true"></div>
+          <p class="globe-tip" data-i18n="globeTip">Drag to rotate · Scroll to zoom</p>
+        </div>
+
+        <div class="country-browser">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16.2 16.2 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input id="country-search" type="search" autocomplete="off" data-placeholder="searchPlaceholder" placeholder="Search countries">
+            <kbd>/</kbd>
+          </label>
+          <div class="country-list-meta">
+            <span data-i18n="countryList">COUNTRY LIST</span>
+            <span id="country-count">0</span>
+          </div>
+          <div class="country-list" id="country-list" role="listbox" aria-label="Countries"></div>
+        </div>
+      </section>
+
+      <section class="drawing-panel" aria-labelledby="drawing-title">
+        <div class="panel-heading drawing-heading">
+          <div>
+            <span class="section-index">02</span>
+            <div>
+              <p class="eyebrow" data-i18n="drawingKicker">FOURIER RECONSTRUCTION</p>
+              <h2 id="drawing-title"><span id="country-name">Vietnam</span><small id="country-region">Asia</small></h2>
+            </div>
+          </div>
+          <div class="math-chip">
+            <span>f(t) = Σ c<sub>n</sub>e<sup>i2πnt</sup></span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvas-wrap">
+          <svg id="drawing" viewBox="0 0 720 560" role="img" aria-label="Fourier epicycles drawing the selected country outline">
+            <defs>
+              <linearGradient id="trace-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#24bbdf"/>
+                <stop offset="55%" stop-color="#4acb91"/>
+                <stop offset="100%" stop-color="#f6a13a"/>
+              </linearGradient>
+              <filter id="trace-glow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <g class="drawing-grid" aria-hidden="true"></g>
+            <path class="target-path" aria-hidden="true"></path>
+            <path class="trace-path" aria-hidden="true"></path>
+            <g class="epicycles" aria-hidden="true"></g>
+            <g class="endpoint" aria-hidden="true">
+              <circle r="9" class="endpoint-halo"></circle>
+              <circle r="3.5" class="endpoint-core"></circle>
+            </g>
+          </svg>
+          <div class="canvas-stats">
+            <span><b id="circle-stat">32</b> <span data-i18n="rotatingCircles">rotating circles</span></span>
+            <span><b id="progress-stat">0%</b> <span data-i18n="drawn">drawn</span></span>
+          </div>
+          <div class="play-hint" id="play-hint">
+            <span class="play-hint-icon">▶</span>
+            <span data-i18n="playHint">Press play to rebuild the outline</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="play-control">
+            <button class="play-button" id="play-button" type="button" aria-label="Play animation" aria-pressed="false">
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor"/></svg>
+            </button>
+            <div>
+              <strong id="play-label" data-i18n="play">Play drawing</strong>
+              <span id="play-detail" data-i18n="paused">Paused at the beginning</span>
+            </div>
+            <button class="reset-button" id="reset-button" type="button" aria-label="Reset animation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7v5h5M6 11a7 7 0 1 1 2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <div class="control-grid">
+            <label class="range-control">
+              <span><b data-i18n="circles">Circles</b><output id="circles-output">32</output></span>
+              <input id="circles-input" type="range" min="8" max="100" step="1" value="32">
+            </label>
+            <label class="range-control">
+              <span><b data-i18n="speed">Speed</b><output id="speed-output">1.0×</output></span>
+              <input id="speed-input" type="range" min="0.25" max="2.5" step="0.25" value="1">
+            </label>
+            <label class="range-control">
+              <span><b data-i18n="detail">Detail</b><output id="detail-output">160</output></span>
+              <input id="detail-input" type="range" min="64" max="240" step="8" value="160">
+            </label>
+          </div>
+
+          <div class="render-options">
+            <label><input id="show-circles" type="checkbox" checked><span data-i18n="showCircles">Show circles</span></label>
+            <label><input id="show-target" type="checkbox" checked><span data-i18n="showOutline">Ghost outline</span></label>
+            <button id="random-country" class="random-button" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/></svg>
+              <span data-i18n="random">Random country</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="loading" id="loading" role="status">
+      <span class="loading-ring"></span>
+      <span data-i18n="loading">Loading world geometry…</span>
+    </div>
+    <div class="error-message" id="error-message" role="alert" hidden></div>
+  </div>
+  <script src="vendor/d3/d3.min.js"></script>
+  <script src="vendor/d3/topojson-client.min.js"></script>
+  <script type="module" src="js/fourier.js"></script>
+</body>
+</html>

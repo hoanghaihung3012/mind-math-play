@@ -5,6 +5,42 @@ import { createGraph } from './graph.js';
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
+const COPY = {
+  en: {
+    cartesian: 'y = f(x)', polar: 'Polar r(θ)', from: 'from', to: 'to', tryThese: 'Try these',
+    sound: 'Sound', length: 'Length', tone: 'Tone', bright: 'Bright', soft: 'Soft',
+    toneHelp: 'Bright is a buzzy, square-like tone. Soft is easier on headphones.',
+    pitchNote: 'Low values sound at 100 Hz, high values at 2000 Hz.',
+    saveSound: 'Save sound (.wav)', dragHint: 'Drag across the graph to play it by hand',
+    random: 'Random', loop: 'Loop', play: 'Play', stop: 'Stop',
+    rangeError: 'Check the range', orderError: 'The range must go from small to large',
+    realError: 'This function has no real values on this range',
+    linkCopied: 'Link copied', shareFallback: 'Copy the address bar to share',
+    nothingSave: 'Nothing to save yet', languageLabel: 'Switch to Vietnamese',
+  },
+  vi: {
+    cartesian: 'y = f(x)', polar: 'Cực r(θ)', from: 'từ', to: 'đến', tryThese: 'Thử công thức',
+    sound: 'Âm thanh', length: 'Thời lượng', tone: 'Âm sắc', bright: 'Sáng', soft: 'Êm',
+    toneHelp: 'Âm sáng hơi rít và vuông hơn. Âm êm dễ nghe hơn khi dùng tai nghe.',
+    pitchNote: 'Giá trị thấp phát ở 100 Hz, giá trị cao phát ở 2000 Hz.',
+    saveSound: 'Lưu âm thanh (.wav)', dragHint: 'Kéo trên đồ thị để phát bằng tay',
+    random: 'Ngẫu nhiên', loop: 'Lặp lại', play: 'Phát', stop: 'Dừng',
+    rangeError: 'Kiểm tra khoảng giá trị', orderError: 'Khoảng phải đi từ giá trị nhỏ đến lớn',
+    realError: 'Hàm không có giá trị thực trong khoảng này',
+    linkCopied: 'Đã sao chép liên kết', shareFallback: 'Sao chép địa chỉ trên thanh trình duyệt',
+    nothingSave: 'Chưa có âm thanh để lưu', languageLabel: 'Chuyển sang tiếng Anh',
+  },
+};
+const PRESET_NAMES = {
+  vi: {
+    Parabola: 'Parabol', Sine: 'Sin', Cubic: 'Bậc ba', Bell: 'Chuông', Sawtooth: 'Răng cưa',
+    Stairs: 'Bậc thang', Tangent: 'Tiếp tuyến', Hyperbola: 'Hyperbol', Chirp: 'Dao động tăng',
+    Damped: 'Tắt dần', Sinc: 'Sinc', Fractal: 'Phân hình', Vee: 'Dấu V', Rose: 'Bông hoa',
+    Cardioid: 'Hình tim', Limaçon: 'Đường xoắn', Star: 'Ngôi sao', Spiral: 'Xoắn ốc',
+    Clover: 'Cỏ ba lá', Butterfly: 'Con bướm', Circle: 'Đường tròn',
+  },
+};
+
 const PRESETS = {
   x: [
     { name: 'Parabola', f: 'x^2', a: '-2', b: '2' },
@@ -43,7 +79,10 @@ const INSERT = {
   ln: ['ln()', 3], floor: ['floor()', 6], π: ['pi', 2], sum: ['sum(n, 0, 3, )', 14],
 };
 
+let savedLanguage = 'en';
+try { savedLanguage = localStorage.getItem('mmp_language'); } catch {}
 const S = {
+  language: savedLanguage === 'vi' ? 'vi' : 'en',
   mode: 'x',
   text: { x: 'x^2', r: '3cos(4θ)' },
   range: { x: ['-2', '2'], r: ['0', '2pi'] },
@@ -64,6 +103,25 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
 }
 const fmt = (v) => (!Number.isFinite(v) ? (Number.isNaN(v) ? 'undefined' : v > 0 ? '∞' : '−∞') : (+v.toPrecision(4)).toString().replace('-', '−'));
+const t = (key) => COPY[S.language][key];
+let currentErrorKey = null;
+
+function applyLanguage(next) {
+  S.language = next === 'vi' ? 'vi' : 'en';
+  document.documentElement.lang = S.language;
+  for (const element of $$('[data-i18n]')) element.textContent = t(element.dataset.i18n);
+  $('#btn-language').textContent = S.language === 'en' ? 'EN / VI' : 'VI / EN';
+  $('#btn-language').setAttribute('aria-label', t('languageLabel'));
+  $('#btn-play').setAttribute('aria-label', playing ? t('stop') : t('play'));
+  document.querySelector('title').textContent = S.language === 'vi'
+    ? 'Âm thanh Hàm số · Mind Math Play'
+    : 'Function Sound · Mind Math Play';
+  renderPresets();
+  if (currentErrorKey) $('#f-err').textContent = t(currentErrorKey);
+  try { localStorage.setItem('mmp_language', S.language); } catch {}
+}
+
+$('#btn-language').addEventListener('click', () => applyLanguage(S.language === 'en' ? 'vi' : 'en'));
 
 // ── graph ──
 const graph = createGraph($('#graph'), {
@@ -84,6 +142,7 @@ function update({ animate = false } = {}) {
     tree = parseTree(S.text[S.mode], S.mode);
   } catch (e) {
     if (!(e instanceof ParseError)) throw e;
+    currentErrorKey = null;
     S.fn = null;
     $('#f-view').innerHTML = '';
     setError(e.message);
@@ -91,6 +150,7 @@ function update({ animate = false } = {}) {
     graph.setData(null, false);
     return;
   }
+  currentErrorKey = null;
   const [aText, bText] = S.range[S.mode];
   let a, b;
   try {
@@ -101,8 +161,8 @@ function update({ animate = false } = {}) {
     b = parseNumber(bText);
     $('#r-b').classList.remove('bad');
   } catch { $('#r-b').classList.add('bad'); }
-  if (a === undefined || b === undefined) { setError('Check the range'); S.fn = null; stop(); return; }
-  if (!(b > a)) { setError('The range must go from small to large'); S.fn = null; stop(); return; }
+  if (a === undefined || b === undefined) { currentErrorKey = 'rangeError'; setError(t(currentErrorKey)); S.fn = null; stop(); return; }
+  if (!(b > a)) { currentErrorKey = 'orderError'; setError(t(currentErrorKey)); S.fn = null; stop(); return; }
 
   const view = $('#f-view');
   view.innerHTML = toMathML(tree);
@@ -111,7 +171,8 @@ function update({ animate = false } = {}) {
   S.fn = compile(tree);
   S.a = a; S.b = b;
   S.info = sampleFunction(S.fn, a, b, polar);
-  setError(S.info.ok ? '' : 'This function has no real values on this range');
+  currentErrorKey = S.info.ok ? null : 'realError';
+  setError(currentErrorKey ? t(currentErrorKey) : '');
   graph.setData({ ...S.info, polar }, animate);
   invalidateAudio();
   writeHash();
@@ -168,7 +229,7 @@ $('#keys').addEventListener('click', (e) => {
 // ── presets & modes ──
 function renderPresets() {
   $('#presets').innerHTML = PRESETS[S.mode]
-    .map((p) => `<button type="button" class="chip" aria-pressed="${p.name === S.preset}" data-p="${p.name}">${p.name}</button>`)
+    .map((p) => `<button type="button" class="chip" aria-pressed="${p.name === S.preset}" data-p="${p.name}">${PRESET_NAMES[S.language]?.[p.name] || p.name}</button>`)
     .join('');
 }
 function syncInputs() {
@@ -286,7 +347,7 @@ function play() {
   source.start(startedAt);
   playing = true;
   $('#btn-play').classList.add('on');
-  $('#btn-play').setAttribute('aria-label', 'Stop');
+  $('#btn-play').setAttribute('aria-label', t('stop'));
   $('#g-hint').classList.add('gone');
   tick();
 }
@@ -296,7 +357,7 @@ function stop() {
   playing = false;
   cancelAnimationFrame(rafId);
   $('#btn-play').classList.remove('on');
-  $('#btn-play').setAttribute('aria-label', 'Play');
+  $('#btn-play').setAttribute('aria-label', t('play'));
   if (!scrubbing) { graph.setPlayhead(null); showReadout(null); }
 }
 
@@ -367,7 +428,7 @@ function scrubEnd() {
 }
 
 $('#btn-save').addEventListener('click', () => {
-  if (!S.fn || !S.info?.ok) return toast('Nothing to save yet');
+  if (!S.fn || !S.info?.ok) return toast(t('nothingSave'));
   const rate = 44100;
   const url = URL.createObjectURL(toWav(getSamples(rate), rate));
   const link = Object.assign(document.createElement('a'), { href: url, download: `function-sound-${Date.now()}.wav` });
@@ -403,9 +464,9 @@ $('#btn-share').addEventListener('click', async () => {
   writeHash();
   try {
     await navigator.clipboard.writeText(location.href);
-    toast('Link copied');
+    toast(t('linkCopied'));
   } catch {
-    toast('Copy the address bar to share');
+    toast(t('shareFallback'));
   }
 });
 
@@ -432,6 +493,7 @@ window.addEventListener('hashchange', () => {
 setSeconds(S.seconds);
 readHash();
 syncInputs();
+applyLanguage(S.language);
 applyThemeButton();
 document.fonts?.ready.then(() => graph.refreshTheme());
 update({ animate: true });
