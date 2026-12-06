@@ -35,9 +35,11 @@ const PRESET_NAMES = {
   vi: {
     Parabola: 'Parabol', Sine: 'Sin', Cubic: 'Bậc ba', Bell: 'Chuông', Sawtooth: 'Răng cưa',
     Stairs: 'Bậc thang', Tangent: 'Tiếp tuyến', Hyperbola: 'Hyperbol', Chirp: 'Dao động tăng',
-    Damped: 'Tắt dần', Sinc: 'Sinc', Fractal: 'Phân hình', Vee: 'Dấu V', Rose: 'Bông hoa',
+    Damped: 'Tắt dần', Sinc: 'Sinc', Fractal: 'Phân hình', Vee: 'Dấu V', Cosine: 'Cos',
+    Harmonics: 'Hòa âm', Exponential: 'Hàm mũ', Bounce: 'Nảy', Ripple: 'Gợn sóng', Rose: 'Bông hoa',
     Cardioid: 'Hình tim', Limaçon: 'Đường xoắn', Star: 'Ngôi sao', Spiral: 'Xoắn ốc',
-    Clover: 'Cỏ ba lá', Butterfly: 'Con bướm', Circle: 'Đường tròn',
+    Clover: 'Cỏ ba lá', Butterfly: 'Con bướm', Circle: 'Đường tròn', Petal: 'Cánh hoa',
+    Gear: 'Bánh răng', Sunflower: 'Hoa hướng dương', 'Wave Ring': 'Vòng sóng',
   },
 };
 
@@ -56,6 +58,11 @@ const PRESETS = {
     { name: 'Sinc', f: 'sin(x)/x', a: '-15', b: '15' },
     { name: 'Fractal', f: 'sum(n, 0, 4, 0.5^n cos(3^n x))', a: '-3', b: '3' },
     { name: 'Vee', f: '|x|', a: '-3', b: '3' },
+    { name: 'Cosine', f: 'cos(x)', a: '-2pi', b: '2pi' },
+    { name: 'Harmonics', f: 'sin(x) + sin(2x)/2 + sin(3x)/3', a: '-2pi', b: '2pi' },
+    { name: 'Exponential', f: 'e^x', a: '-2', b: '3' },
+    { name: 'Bounce', f: '|sin(x)|', a: '-2pi', b: '2pi' },
+    { name: 'Ripple', f: 'sin(5x)/(1 + 0.2x^2)', a: '-5', b: '5' },
   ],
   r: [
     { name: 'Rose', f: '3cos(4θ)', a: '0', b: '2pi' },
@@ -66,6 +73,10 @@ const PRESETS = {
     { name: 'Clover', f: 'sqrt(|cos(2θ)|) * 3', a: '0', b: '2pi' },
     { name: 'Butterfly', f: 'e^(sin(θ)) - 2cos(4θ) + sin((2θ - pi)/24)^5', a: '0', b: '12pi', seconds: 8 },
     { name: 'Circle', f: '3', a: '0', b: '2pi' },
+    { name: 'Petal', f: '3sin(3θ)', a: '0', b: '2pi' },
+    { name: 'Gear', f: '2.5 + 0.35cos(12θ)', a: '0', b: '2pi' },
+    { name: 'Sunflower', f: '2.5 + cos(8θ) + 0.5sin(16θ)', a: '0', b: '2pi' },
+    { name: 'Wave Ring', f: '2 + 0.5cos(6θ)', a: '0', b: '2pi' },
   ],
 };
 
