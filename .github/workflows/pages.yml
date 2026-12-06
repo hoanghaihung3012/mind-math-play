@@ -34,8 +34,8 @@ jobs:
           mkdir -p _site/vendor/Manim.js/lib/p5 _site/vendor/Manim.js/src
           mkdir -p _site/vendor/d3
           mkdir -p _site/assets
-          cp index.html function-sound.html fourier-drawing.html math-symbol-bands.html math-in-christmas.html _site/
-          cp assets/logo.svg assets/mr-sigma-corner-preview.png assets/countries-110m.json assets/*.mp3 _site/assets/
+          cp index.html function-sound.html fourier-drawing.html symbol-bands.html christmas-math.html _site/
+          cp assets/logo.svg assets/mr-sigma-corner-preview.png assets/countries-110m.json assets/*-web.mp3 _site/assets/
           cp -R css js _site/
           cp vendor/d3/{d3.min,topojson-client.min}.js _site/vendor/d3/
           cp vendor/Manim.js/lib/p5/p5.min.js _site/vendor/Manim.js/lib/p5/

@@ -42,8 +42,8 @@ python3 -m http.server 5173
 index.html          bilingual project homepage
 function-sound.html playable Function Sound page; loads p5 + Manim.js
 fourier-drawing.html interactive D3 globe and Fourier country drawing page
-math-symbol-bands.html interactive math symbol band builder and morph stage
-math-in-christmas.html Christmas graph dancer with synchronized original audio
+symbol-bands.html  interactive math symbol band builder and morph stage
+christmas-math.html Christmas graph dancer with synchronized original audio
 css/home.css        homepage visual system and responsive layout
 css/style.css       Function Sound theme and responsive layout
 css/fourier.css     Fourier page theme and responsive two-panel layout
