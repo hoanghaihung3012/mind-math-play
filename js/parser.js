@@ -156,8 +156,9 @@ export function parseTree(src, mode = 'x') {
       return exponent ? { type: 'bin', op: '^', a: call, b: exponent } : call;
     }
     if (bound.includes(name)) return { type: 'var', name };
-    if (mode === 'x' && name === 'x') return { type: 'var', name: 'x' };
-    if (mode === 'r' && THETA_NAMES.includes(name)) return { type: 'var', name: 'x', show: 'θ' };
+    if ((mode === 'x' || mode === 'custom-x') && name === 'x') return { type: 'var', name: 'x' };
+    if ((mode === 'r' || mode === 'custom-r') && THETA_NAMES.includes(name)) return { type: 'var', name: 'x', show: 'θ' };
+    if (mode.startsWith('custom-') && name === 'a') return { type: 'var', name: 'a' };
     if (name in CONSTS) return { type: 'const', name };
     if (mode === 'r' && name === 'x') throw new ParseError('Use θ for polar graphs');
     if (mode === 'x' && THETA_NAMES.includes(name)) throw new ParseError('Use x here, or switch to Polar');
@@ -242,6 +243,10 @@ export function compile(tree) {
   const fn = build(tree);
   const env = { x: 0 };
   return (x) => { env.x = x; return fn(env); };
+}
+
+export function compileEnvironment(tree) {
+  return build(tree);
 }
 
 // numbers in the range boxes may use pi, e, fractions: "-2pi", "pi/2"

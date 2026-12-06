@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Eight mathematical Christmas shapes that bounce and dance to a public-domain melody.">
+  <meta name="theme-color" content="#061811">
+  <title>Math in Christmas · Mind Math Play</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/christmas.css">
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Mind Math Play home">
+      <img src="assets/logo.svg" alt="" width="34" height="34">
+      <span>Mind Math Play</span>
+    </a>
+    <div class="garland" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <a class="close" href="index.html" aria-label="Back to home">×</a>
+  </header>
+
+  <main class="christmas-app">
+    <aside class="selector-panel">
+      <p class="eyebrow">MATH IN CHRISTMAS</p>
+      <h1>Merry <em>Graph-mas.</em></h1>
+      <p class="intro">Choose a function. Every note moves its gold parameter and makes the graph dance.</p>
+
+      <button class="auto-mode active" id="auto-mode" type="button" aria-pressed="true">
+        <span class="auto-icon">∞</span>
+        <span><strong>Full Christmas loop</strong><small>Morph through all 8 graphs</small></span>
+      </button>
+
+      <div class="function-list" id="function-list" aria-label="Christmas functions"></div>
+
+      <section class="custom-functions" aria-labelledby="custom-title">
+        <div class="custom-heading">
+          <div>
+            <p class="eyebrow">YOUR OWN MATH</p>
+            <h2 id="custom-title">Custom function</h2>
+          </div>
+          <button id="toggle-custom" class="add-custom" type="button" aria-expanded="false" aria-controls="custom-form">+</button>
+        </div>
+        <form id="custom-form" class="custom-form" hidden>
+          <label>
+            Name
+            <input id="custom-name" name="name" maxlength="32" placeholder="Bouncing snowflake" required>
+          </label>
+          <label>
+            Function
+            <input id="custom-formula" name="formula" maxlength="90" placeholder="r = 1.5 + a sin(6θ)" required>
+          </label>
+          <div class="formula-preview" id="custom-preview" aria-live="polite">r = 1.5 + a sin(6θ)</div>
+          <small>Supports the same syntax as Function Sound: 2x, sin^2(x), |x|, sqrt, sum and θ for polar graphs.</small>
+          <p class="custom-error" id="custom-error" role="alert"></p>
+          <button class="save-custom" type="submit">Add function</button>
+        </form>
+      </section>
+
+      <p class="source-note">Music: original arrangements of traditional public-domain Christmas carols.</p>
+    </aside>
+
+    <section class="stage-panel" aria-labelledby="stage-title">
+      <div class="stage-copy">
+        <p class="eyebrow">LIVE FUNCTION DANCE</p>
+        <h2 id="stage-title">Gingerbread</h2>
+        <code id="live-formula">r = 1.45 + 0.45 cos(5θ)</code>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="christmas-canvas" aria-label="Animated mathematical Christmas graph"></canvas>
+        <div class="axis-label axis-x">x</div>
+        <div class="axis-label axis-y">y</div>
+        <div class="parameter-readout"><span>LIVE PARAMETER</span><strong id="parameter-value">a = 0.45</strong></div>
+      </div>
+
+      <div class="music-player">
+        <button class="play" id="play" type="button" aria-label="Play Christmas music">
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>
+        </button>
+        <div class="track">
+          <div class="track-meta">
+            <select id="track-select" aria-label="Choose Christmas track">
+              <option value="merry-xmas.wav" data-bpm="150">We Wish You a Merry Christmas</option>
+              <option value="jingle-bells.wav" data-bpm="150">Jingle Bells</option>
+              <option value="deck-the-halls.wav" data-bpm="150">Deck the Halls</option>
+              <option value="o-christmas-tree.wav" data-bpm="120">O Christmas Tree</option>
+            </select>
+            <span id="time">0:00 / 0:28</span>
+          </div>
+          <input id="progress" type="range" min="0" max="27.6" step="0.01" value="0" aria-label="Music position">
+        </div>
+        <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Mute music">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h4l5-4v14l-5-4H5zM17 9q3 3 0 6M19 6q6 6 0 12"></path></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <audio id="christmas-audio" src="assets/merry-xmas.wav" preload="auto"></audio>
+  <script type="module" src="js/christmas.js"></script>
+</body>
+</html>

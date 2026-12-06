@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build colorful bands of mathematical symbols and play seamless morphing loops.">
+  <meta name="theme-color" content="#05091e">
+  <title>Math Symbol Bands · Mind Math Play</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/symbol-bands.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Mind Math Play home">
+      <img src="assets/logo.svg" alt="" width="36" height="36">
+      <span>Mind Math Play</span>
+    </a>
+    <span class="page-label">MATH SYMBOL BANDS</span>
+    <div class="top-actions">
+      <button class="quiet-button" id="shuffle" type="button">Shuffle</button>
+      <button class="quiet-button" id="reset" type="button">Reset</button>
+      <a class="home-link" href="index.html" aria-label="Back to home">×</a>
+    </div>
+  </header>
+
+  <main class="app">
+    <aside class="library" aria-label="Symbol library">
+      <div class="library-head">
+        <p class="eyebrow">BUILD YOUR BAND</p>
+        <h1>Pick the symbols.</h1>
+        <p>Select a band, then tap symbols to add them to its loop.</p>
+      </div>
+
+      <div class="band-tabs" id="band-tabs" role="tablist" aria-label="Choose a band"></div>
+
+      <div class="symbol-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
+        <input id="symbol-search" type="search" placeholder="Search symbols" autocomplete="off" aria-label="Search symbols">
+      </div>
+
+      <div class="filter-row" id="filters" aria-label="Filter symbol library">
+        <button class="filter active" type="button" data-filter="all">All types</button>
+        <button class="filter" type="button" data-filter="operators">Operators</button>
+        <button class="filter" type="button" data-filter="greek">Greek</button>
+        <button class="filter" type="button" data-filter="logic">Logic</button>
+        <button class="filter" type="button" data-filter="sets">Sets</button>
+      </div>
+
+      <div class="symbol-grid" id="symbol-grid" aria-label="Available symbols"></div>
+    </aside>
+
+    <section class="studio" aria-labelledby="studio-title">
+      <div class="studio-head">
+        <div>
+          <p class="eyebrow">LIVE MORPH STAGE</p>
+          <h2 id="studio-title">Four bands. Infinite loops.</h2>
+        </div>
+        <div class="speed-control">
+          <span>Speed</span>
+          <input id="speed" type="range" min="0.6" max="2" step="0.1" value="1" aria-label="Morph speed">
+          <output id="speed-value">1.0×</output>
+        </div>
+      </div>
+
+      <div class="bands-stage" id="bands-stage" aria-live="polite"></div>
+
+      <div class="transport">
+        <div class="transport-copy">
+          <span id="transport-state">READY TO MORPH</span>
+          <strong id="transport-detail">4 bands · 16 symbols</strong>
+        </div>
+        <button class="play-button" id="play" type="button" aria-label="Play all bands">
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6z"></path></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"></path></svg>
+          <span>Play morph</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/symbol-bands.js"></script>
+</body>
+</html>
