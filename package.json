@@ -1,0 +1,10 @@
+{
+  "name": "mind-math-play",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Type a formula and hear its graph. Built with p5.js and Manim.js.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  }
+}

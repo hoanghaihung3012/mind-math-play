@@ -1,0 +1,43 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out site and Manim.js
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare static site
+        run: |
+          mkdir -p _site/vendor/Manim.js/lib/p5 _site/vendor/Manim.js/src
+          cp index.html _site/
+          cp -R assets css js _site/
+          cp vendor/Manim.js/lib/p5/p5.min.js _site/vendor/Manim.js/lib/p5/
+          cp vendor/Manim.js/src/{globals,graphics,timer,utils}.js _site/vendor/Manim.js/src/
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4
