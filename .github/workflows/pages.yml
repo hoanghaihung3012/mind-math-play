@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p _site/vendor/Manim.js/lib/p5 _site/vendor/Manim.js/src
           mkdir -p _site/vendor/d3
-          cp index.html function-sound.html fourier-drawing.html _site/
+          cp index.html function-sound.html fourier-drawing.html math-symbol-bands.html math-in-christmas.html _site/
           cp -R assets css js _site/
           cp vendor/d3/{d3.min,topojson-client.min}.js _site/vendor/d3/
           cp vendor/Manim.js/lib/p5/p5.min.js _site/vendor/Manim.js/lib/p5/
