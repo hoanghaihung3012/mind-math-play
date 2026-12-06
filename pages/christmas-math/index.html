@@ -32,21 +32,35 @@
       <h1>Merry <em>Graph-mas.</em></h1>
       <p class="intro">Choose a function. Every note moves its gold parameter and makes the graph dance.</p>
 
-      <button class="auto-mode active" id="auto-mode" type="button" aria-pressed="true">
-        <span class="auto-icon">∞</span>
-        <span><strong>Full Christmas loop</strong><small>Morph through all 8 graphs</small></span>
-      </button>
+      <div class="function-tabs" role="tablist" aria-label="Function collections">
+        <button id="loop-tab" class="function-tab active" type="button" role="tab" aria-selected="true" aria-controls="loop-panel" data-tab="loop">Christmas loop</button>
+        <button id="custom-tab" class="function-tab" type="button" role="tab" aria-selected="false" aria-controls="custom-panel" data-tab="custom">
+          Custom <span id="custom-count">0</span>
+        </button>
+      </div>
 
-      <div class="function-list" id="function-list" aria-label="Christmas functions"></div>
+      <section class="function-panel" id="loop-panel" role="tabpanel" aria-labelledby="loop-tab">
+        <button class="auto-mode active" id="auto-mode" type="button" aria-pressed="true">
+          <span class="auto-icon">∞</span>
+          <span><strong>Full Christmas loop</strong><small>Morph through all 8 fixed graphs</small></span>
+        </button>
+        <div class="function-list" id="christmas-list" aria-label="Christmas functions"></div>
+      </section>
 
-      <section class="custom-functions" aria-labelledby="custom-title">
+      <section class="function-panel custom-panel" id="custom-panel" role="tabpanel" aria-labelledby="custom-tab" hidden>
         <div class="custom-heading">
           <div>
             <p class="eyebrow">YOUR OWN MATH</p>
-            <h2 id="custom-title">Custom function</h2>
+            <h2 id="custom-title">Custom functions</h2>
           </div>
           <button id="toggle-custom" class="add-custom" type="button" aria-expanded="false" aria-controls="custom-form">+</button>
         </div>
+        <button class="random-function" id="random-function" type="button">
+          <span aria-hidden="true">✦</span>
+          Create random function
+        </button>
+        <div class="function-list custom-list" id="custom-list" aria-label="Custom functions"></div>
+        <p class="empty-custom" id="empty-custom">No custom functions yet. Add one or create a random graph.</p>
         <form id="custom-form" class="custom-form" hidden>
           <label>
             Name

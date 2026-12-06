@@ -10,15 +10,15 @@ const COLORS = {
   cocoa: '#8A5A3C',
 };
 
-const FUNCTIONS = [
-  { name: 'Gingerbread', short: 'r = 1.45 + a cos(5θ)', lo: .45, hi: .8, color: COLORS.brown },
-  { name: 'Hot cocoa', short: 'x = 0.25 sin(ay)', lo: 2.5, hi: 6, color: COLORS.red },
-  { name: 'Snow globe', short: 'x² + (y − .45)² = a²', lo: 1.65, hi: 2.05, color: COLORS.ice },
-  { name: 'Figgy pudding', short: 'y = .05 + .22 cos(ax)', lo: 4, hi: 9, color: COLORS.brown },
-  { name: 'Stocking', short: '(x − a)² + (y + 1.3)² = .85²', lo: .45, hi: .9, color: COLORS.red },
-  { name: 'Christmas cracker', short: '|y| = .45 + a(|x| − .9)²', lo: .1, hi: .5, color: COLORS.gold },
-  { name: 'Star', short: 'r = 2.45 − a|sin(5θ/2)|', lo: .8, hi: 1.5, color: COLORS.gold },
-  { name: 'Christmas tree', short: 'y = 2 − n − a|x/(1+n/2)|⁰·⁶', lo: 1.25, hi: 1.75, color: COLORS.green },
+const CHRISTMAS_FUNCTIONS = [
+  { name: 'Gingerbread', short: 'r = 1.45 + a cos(5θ)', lo: .45, hi: .8, color: COLORS.brown, shape: 0 },
+  { name: 'Hot cocoa', short: 'x = 0.25 sin(ay)', lo: 2.5, hi: 6, color: COLORS.red, shape: 1 },
+  { name: 'Snow globe', short: 'x² + (y − .45)² = a²', lo: 1.65, hi: 2.05, color: COLORS.ice, shape: 2 },
+  { name: 'Figgy pudding', short: 'y = .05 + .22 cos(ax)', lo: 4, hi: 9, color: COLORS.brown, shape: 3 },
+  { name: 'Stocking', short: '(x − a)² + (y + 1.3)² = .85²', lo: .45, hi: .9, color: COLORS.red, shape: 4 },
+  { name: 'Christmas cracker', short: '|y| = .45 + a(|x| − .9)²', lo: .1, hi: .5, color: COLORS.gold, shape: 5 },
+  { name: 'Star', short: 'r = 2.45 − a|sin(5θ/2)|', lo: .8, hi: 1.5, color: COLORS.gold, shape: 6 },
+  { name: 'Christmas tree', short: 'y = 2 − n − a|x/(1+n/2)|⁰·⁶', lo: 1.25, hi: 1.75, color: COLORS.green, shape: 7 },
 ];
 const CUSTOM_STORAGE_KEY = 'mmp_christmas_custom_functions';
 let customFunctions = [];
@@ -28,8 +28,6 @@ try {
 } catch {
   customFunctions = [];
 }
-FUNCTIONS.push(...customFunctions);
-
 const NOTES = [67, 67, 69, 67, 66, 64, 64, 64, 69, 69, 71, 69, 67, 66, 62, 62, 71, 71, 72, 71, 69, 67, 64, 62, 62, 64, 69, 66, 67, 62, 67, 67, 67, 66, 66, 67, 66, 64, 62, 69, 71, 69, 69, 67, 67, 74, 62, 62, 62, 64, 69, 66, 67];
 const NOTE_LENGTHS = [.4, .2, .2, .2, .2, .4, .4, .4, .4, .2, .2, .2, .2, .4, .4, .4, .4, .2, .2, .2, .2, .4, .4, .2, .2, .4, .4, .4, .8, .4, .4, .4, .4, .8, .4, .4, .4, .4, .8, .4, .4, .2, .2, .2, .2, .4, .4, .2, .2, .4, .4, .4, 1.2];
 let DURATION = 27.6;
@@ -38,7 +36,7 @@ const NOTE_TIMES = NOTE_LENGTHS.reduce((times, length, index) => {
   times.push(index ? times[index - 1] + NOTE_LENGTHS[index - 1] : 0);
   return times;
 }, []);
-const sectionDuration = () => DURATION / FUNCTIONS.length;
+const sectionDuration = () => DURATION / CHRISTMAS_FUNCTIONS.length;
 const MORPH_TIME = .55;
 const audioInput = document.querySelector('#christmas-audio');
 audioInput.loop = true;
@@ -52,10 +50,15 @@ const timeLabel = document.querySelector('#time');
 const title = document.querySelector('#stage-title');
 const formula = document.querySelector('#live-formula');
 const parameterValue = document.querySelector('#parameter-value');
-const list = document.querySelector('#function-list');
+const christmasList = document.querySelector('#christmas-list');
+const customList = document.querySelector('#custom-list');
+const emptyCustom = document.querySelector('#empty-custom');
+const customCount = document.querySelector('#custom-count');
 const autoButton = document.querySelector('#auto-mode');
 const trackSelect = document.querySelector('#track-select');
+let activeTab = 'loop';
 let selected = 'auto';
+let selectedCustom = null;
 let currentIndex = 0;
 let animationFrame = 0;
 let startOffset = 0;
@@ -80,12 +83,17 @@ function noteDrive(t) {
 }
 
 function activeIndex(t) {
+  if (activeTab === 'custom') return selectedCustom ?? 0;
   if (selected !== 'auto') return selected;
-  return Math.min(FUNCTIONS.length - 1, Math.floor(t / sectionDuration()));
+  return Math.min(CHRISTMAS_FUNCTIONS.length - 1, Math.floor(t / sectionDuration()));
+}
+
+function activeFunctions() {
+  return activeTab === 'loop' ? CHRISTMAS_FUNCTIONS : customFunctions;
 }
 
 function parameterAt(index, t) {
-  const item = FUNCTIONS[index];
+  const item = activeFunctions()[index];
   return item.lo + (item.hi - item.lo) * Math.max(0, Math.min(1, noteDrive(t)));
 }
 
@@ -173,10 +181,11 @@ function customShapePoints(formulaText, a) {
   return [path];
 }
 
-function shapePoints(index, a, t) {
-  if (FUNCTIONS[index].custom) return customShapePoints(FUNCTIONS[index].expression, a);
+function shapePoints(item, a, t) {
+  if (item.custom) return customShapePoints(item.expression, a);
+  const shape = item.shape;
   const circle = (cx, cy, r) => points(160, (u) => [cx + r * Math.cos(u * Math.PI * 2), cy + r * Math.sin(u * Math.PI * 2)]);
-  if (index === 0) {
+  if (shape === 0) {
     return [points(220, (u) => {
       const th = u * Math.PI * 2;
       const r = 1.45 + a * Math.cos(5 * (th - Math.PI / 2));
@@ -184,26 +193,26 @@ function shapePoints(index, a, t) {
     }), circle(-.23, .72, .1), circle(.23, .72, .1), circle(0, .1, .13), circle(0, -.42, .13)];
   }
 
-  if (index === 1) {
+  if (shape === 1) {
     const cup = [[-1.2,-2.1],[.8,-2.1],[.8,.3],[-1.2,.3],[-1.2,-2.1]];
     return [cup, circle(.95, -.85, .58), points(90, (u) => [-.45 + .25 * Math.sin(a * (u * 1.9 + .55) - t * 5), .55 + u * 1.9]), points(90, (u) => [.25 + .25 * Math.sin(a * (u * 1.9 + .55) - t * 5 + 2), .4 + u * 1.9]), circle(-.2, .3, 1).map(([x,y]) => [x * .95, y * .13 + .25])];
   }
-  if (index === 2) {
+  if (shape === 2) {
     return [circle(0, .45, a), [[-1.3,.45-a+.15],[1.3,.45-a+.15],[1.7,-2.35],[-1.7,-2.35],[-1.3,.45-a+.15]], [[-.75,-.55],[.75,-.55],[0,1.3],[-.75,-.55]], [[-.15,-.9],[.15,-.9],[.15,-.55],[-.15,-.55],[-.15,-.9]], circle(0, 1.45, .2)];
   }
-  if (index === 3) {
+  if (shape === 3) {
     const icing = points(120, (u) => {
       const x = 1.55 - u * 3.1;
       return [x, .55 + .22 * Math.cos(a * x) + Math.sqrt(Math.max(0, 3.24 - x * x)) * .5];
     });
     return [circle(0, -.45, 1.8), [...icing, ...icing.slice(0, 1)], circle(-.5, 1.65, .28), circle(.5, 1.65, .28), circle(0, 1.43, .2)];
   }
-  if (index === 4) {
+  if (shape === 4) {
     const stocking = [[-1,-1.55],[-.05,-1.55]];
     const foot = points(80, (u) => [a + .85 * Math.cos(-Math.PI / 2 + u * Math.PI), -1.3 + .85 * Math.sin(-Math.PI / 2 + u * Math.PI)]);
     return [[[-1, 1.8],[.45,1.8],[.45,-.8],...foot,...stocking,[-1,1.8]], [[-1.1,1.45],[.5,1.45],[.5,2.15],[-1.1,2.15],[-1.1,1.45]], circle(-.95, 2.4, .2)];
   }
-  if (index === 5) {
+  if (shape === 5) {
     const outline = points(180, (u) => {
       const x = -2.4 + u * 4.8;
       return [x, .45 + a * Math.max(Math.abs(x) - .9, 0) ** 2];
@@ -211,7 +220,7 @@ function shapePoints(index, a, t) {
     const bottom = outline.map(([x,y]) => [x,-y]).reverse();
     return [[...outline, ...bottom, outline[0]], [[-.9,-.45],[-.9,.45]], [[.9,-.45],[.9,.45]]];
   }
-  if (index === 6) {
+  if (shape === 6) {
     return [points(300, (u) => {
       const th = u * Math.PI * 2;
       const r = 2.45 - a * Math.abs(Math.sin(5 * th / 2));
@@ -268,19 +277,27 @@ function draw(t) {
   context.strokeStyle = 'rgba(169, 196, 180, .42)';
   context.beginPath(); context.moveTo(cx, 0); context.lineTo(cx, height); context.moveTo(0, cy); context.lineTo(width, cy); context.stroke();
 
-  currentIndex = activeIndex(t);
-  const item = FUNCTIONS[currentIndex];
+  const items = activeFunctions();
+  if (!items.length) {
+    title.textContent = 'Your graph goes here';
+    formula.textContent = 'Add or randomize a function to begin';
+    parameterValue.textContent = 'a = —';
+    return;
+  }
+  currentIndex = Math.min(activeIndex(t), items.length - 1);
+  const item = items[currentIndex];
   const a = parameterAt(currentIndex, t);
   const bounce = currentBeat(t);
   const sx = 1 - .035 * bounce;
   const sy = 1 + .07 * bounce;
-  let parts = shapePoints(currentIndex, a, t);
-  if (selected === 'auto' && currentIndex > 0) {
+  let parts = shapePoints(item, a, t);
+  if (activeTab === 'loop' && selected === 'auto' && currentIndex > 0) {
     const sectionTime = t - currentIndex * sectionDuration();
     if (sectionTime < MORPH_TIME) {
       const raw = sectionTime / MORPH_TIME;
       const eased = raw * raw * (3 - 2 * raw);
-      const previous = shapePoints(currentIndex - 1, parameterAt(currentIndex - 1, t), t);
+      const previousItem = CHRISTMAS_FUNCTIONS[currentIndex - 1];
+      const previous = shapePoints(previousItem, parameterAt(currentIndex - 1, t), t);
       parts = morphParts(previous, parts, eased);
     }
   }
@@ -312,7 +329,10 @@ function draw(t) {
     formula.textContent = `${item.short}  ·  a = ${a.toFixed(2)}`;
   }
   parameterValue.textContent = `a = ${a.toFixed(2)}`;
-  [...list.querySelectorAll('.function-choice')].forEach((button, index) => button.classList.toggle('active', index === currentIndex));
+  [...document.querySelectorAll('.function-choice')].forEach((button) => {
+    button.classList.toggle('active',
+      button.dataset.collection === activeTab && Number(button.dataset.function) === currentIndex);
+  });
 }
 
 function loop() {
@@ -341,48 +361,80 @@ function createSnow() {
 }
 
 function choose(index) {
-  selected = index;
-  autoButton.classList.toggle('active', selected === 'auto');
-  autoButton.setAttribute('aria-pressed', String(selected === 'auto'));
+  if (activeTab === 'loop') {
+    selected = index;
+    autoButton.classList.toggle('active', selected === 'auto');
+    autoButton.setAttribute('aria-pressed', String(selected === 'auto'));
+  } else {
+    selectedCustom = index;
+  }
   if (index !== 'auto') currentIndex = index;
   draw(audio.currentTime || 0);
 }
 
-function renderFunctionList() {
-  list.innerHTML = FUNCTIONS.map((item, index) => `
-    <button class="function-choice${item.custom ? ' custom' : ''}" type="button" data-function="${index}" style="--item-color:${item.color}">
+function renderChristmasList() {
+  christmasList.innerHTML = CHRISTMAS_FUNCTIONS.map((item, index) => `
+    <button class="function-choice" type="button" data-collection="loop" data-function="${index}" style="--item-color:${item.color}">
       <span class="function-number">${String(index + 1).padStart(2, '0')}</span>
       <span class="function-name">${item.name}</span>
-      ${item.custom
-        ? `<span class="delete-function" role="button" tabindex="0" data-delete="${index}" aria-label="Delete ${item.name}">×</span>`
-        : `<code>f${index + 1}</code>`}
+      <code>f${index + 1}</code>
     </button>
   `).join('');
-  autoButton.querySelector('small').textContent = `Morph through all ${FUNCTIONS.length} graphs`;
 }
 
-renderFunctionList();
+function renderCustomList() {
+  customList.innerHTML = customFunctions.map((item, index) => `
+    <div class="custom-function-row">
+      <button class="function-choice custom" type="button" data-collection="custom" data-function="${index}" style="--item-color:${item.color}">
+        <span class="function-number">${String(index + 1).padStart(2, '0')}</span>
+        <span class="function-name">${item.name}</span>
+      </button>
+      <button class="delete-function" type="button" data-delete="${index}" aria-label="Delete ${item.name}">×</button>
+    </div>
+  `).join('');
+  emptyCustom.hidden = customFunctions.length > 0;
+  customCount.textContent = customFunctions.length;
+}
 
-list.addEventListener('click', (event) => {
+function persistCustomFunctions() {
+  try { localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customFunctions)); } catch {}
+}
+
+renderChristmasList();
+renderCustomList();
+
+christmasList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-function]');
+  if (button) choose(Number(button.dataset.function));
+});
+customList.addEventListener('click', (event) => {
   const remove = event.target.closest('[data-delete]');
   if (remove) {
     const index = Number(remove.dataset.delete);
-    FUNCTIONS.splice(index, 1);
-    customFunctions = FUNCTIONS.slice(8);
-    selected = 'auto';
-    try { localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customFunctions)); } catch {}
-    renderFunctionList();
-    choose('auto');
+    customFunctions.splice(index, 1);
+    selectedCustom = customFunctions.length ? Math.min(index, customFunctions.length - 1) : null;
+    persistCustomFunctions();
+    renderCustomList();
+    draw(audio.currentTime || 0);
     return;
   }
   const button = event.target.closest('[data-function]');
   if (button) choose(Number(button.dataset.function));
 });
-list.addEventListener('keydown', (event) => {
-  if (event.target.matches('[data-delete]') && (event.key === 'Enter' || event.key === ' ')) {
-    event.preventDefault();
-    event.target.click();
-  }
+
+document.querySelectorAll('[data-tab]').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    activeTab = tab.dataset.tab;
+    document.querySelectorAll('[data-tab]').forEach((button) => {
+      const selectedTab = button.dataset.tab === activeTab;
+      button.classList.toggle('active', selectedTab);
+      button.setAttribute('aria-selected', String(selectedTab));
+    });
+    document.querySelector('#loop-panel').hidden = activeTab !== 'loop';
+    document.querySelector('#custom-panel').hidden = activeTab !== 'custom';
+    if (activeTab === 'custom' && customFunctions.length && selectedCustom === null) selectedCustom = 0;
+    draw(audio.currentTime || 0);
+  });
 });
 const customToggle = document.querySelector('#toggle-custom');
 const customForm = document.querySelector('#custom-form');
@@ -395,6 +447,40 @@ customToggle.addEventListener('click', () => {
 });
 const customFormulaInput = document.querySelector('#custom-formula');
 const customPreview = document.querySelector('#custom-preview');
+const randomNames = ['Aurora rose', 'Polar snowflake', 'Dancing ribbon', 'Winter star', 'Frost orbit', 'Candy spiral'];
+const randomFormulas = [
+  () => `r = 1.45 + a cos(${2 + Math.floor(Math.random() * 6)}θ)`,
+  () => `r = 1.6 + a sin(${3 + Math.floor(Math.random() * 6)}θ)`,
+  () => `r = .65 + a cos(${2 + Math.floor(Math.random() * 5)}θ)^2`,
+  () => `y = .28 sin(${2 + Math.floor(Math.random() * 5)}x) + a cos(x)`,
+  () => `y = a sin(${2 + Math.floor(Math.random() * 5)}x + .5)`,
+];
+
+function addCustomFunction(name, expression) {
+  parseCustomFormula(expression);
+  customShapePoints(expression, .8);
+  customFunctions.push({
+    name,
+    short: expression,
+    lo: .55,
+    hi: 1.35,
+    color: COLORS.mint,
+    custom: true,
+    expression,
+  });
+  persistCustomFunctions();
+  renderCustomList();
+  if (activeTab !== 'custom') document.querySelector('#custom-tab').click();
+  choose(customFunctions.length - 1);
+}
+
+document.querySelector('#random-function').addEventListener('click', () => {
+  const expression = randomFormulas[Math.floor(Math.random() * randomFormulas.length)]();
+  const baseName = randomNames[Math.floor(Math.random() * randomNames.length)];
+  const sameNameCount = customFunctions.filter((item) => item.name.startsWith(baseName)).length;
+  addCustomFunction(sameNameCount ? `${baseName} ${sameNameCount + 1}` : baseName, expression);
+});
+
 customFormulaInput.addEventListener('input', () => {
   try {
     const parsed = parseCustomFormula(customFormulaInput.value);
@@ -411,22 +497,7 @@ customForm.addEventListener('submit', (event) => {
   const expression = document.querySelector('#custom-formula').value.trim();
   const error = document.querySelector('#custom-error');
   try {
-    parseCustomFormula(expression);
-    customShapePoints(expression, .8);
-    const item = {
-      name,
-      short: expression,
-      lo: .55,
-      hi: 1.35,
-      color: COLORS.mint,
-      custom: true,
-      expression,
-    };
-    FUNCTIONS.push(item);
-    customFunctions.push(item);
-    try { localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customFunctions)); } catch {}
-    renderFunctionList();
-    choose(FUNCTIONS.length - 1);
+    addCustomFunction(name, expression);
     customForm.reset();
     customForm.hidden = true;
     customToggle.setAttribute('aria-expanded', 'false');
