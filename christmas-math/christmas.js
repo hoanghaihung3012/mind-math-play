@@ -1,4 +1,4 @@
-import { compileEnvironment, parseTree, toMathML } from '../../shared/js/parser.js';
+import { compileEnvironment, parseTree, toMathML } from '../shared/js/parser.js';
 
 const COLORS = {
   red: '#FF4D5E',
@@ -533,7 +533,7 @@ trackSelect.addEventListener('change', async () => {
   const option = trackSelect.selectedOptions[0];
   const wasPlaying = !audio.paused;
   audio.pause();
-  audio.src = `../../assets/audio/${trackSelect.value}`;
+  audio.src = `../assets/audio/${trackSelect.value}`;
   BEAT = 60 / Number(option.dataset.bpm);
   const metadataReady = new Promise((resolve) => {
     audio.addEventListener('loadedmetadata', resolve, { once: true });

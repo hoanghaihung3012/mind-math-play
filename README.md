@@ -42,11 +42,11 @@ Run the focused morph geometry tests with `npm test` (Node's built-in test runne
 
 ```
 index.html                       site entrypoint
-pages/home/                      homepage styles and language switch
-pages/function-sound/            Function Sound page, UI, graph and audio
-pages/fourier-drawing/           Fourier country drawing page
-pages/symbol-bands/              symbol library and morphing studio
-pages/christmas-math/             Christmas graph page and audio controls
+home/                            homepage styles and language switch
+function-sound/                  Function Sound page, UI, graph and audio
+fourier-drawing/                 Fourier country drawing page
+symbol-bands/                    symbol library and morphing studio
+christmas-math/                   Christmas graph page and audio controls
 shared/css/base.css              shared base styles
 shared/js/parser.js              shared formula parser and MathML renderer
 assets/images/                   logos and illustrations

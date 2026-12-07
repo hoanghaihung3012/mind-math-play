@@ -1,4 +1,4 @@
-import { compile, lhsMathML, parseNumber, ParseError, parseTree, toMathML } from '../../shared/js/parser.js';
+import { compile, lhsMathML, parseNumber, ParseError, parseTree, toMathML } from '../shared/js/parser.js';
 import { sampleFunction, noteName, pitchOf, renderSweep, toWav } from './sound.js';
 import { createGraph } from './graph.js';
 
@@ -434,8 +434,10 @@ $('#btn-loop').addEventListener('click', () => {
 let scrubbing = false, osc = null, oscGain = null;
 function setLiveVoice(oscillator) {
   const harmonics = {
-    pulse: [0, 1, 0, 1 / 3, 0, 1 / 5, 0, 1 / 7],
-    organ: [0, 1, 0.5, 0.35, 0.2, 0.12],
+    soft: [0, 0.72, 0.38, 0.12],
+    pulse: [0, 0.82, 0.28, 0.42, 0.2, 0.24, 0.14],
+    organ: [0, 0.5, 0.34, 0.27, 0.2, 0.12, 0.08],
+    bright: [0, 0.78, 0.39, 0.26, 0.2, 0.16, 0.13, 0.11],
   }[S.tone];
   if (harmonics) {
     oscillator.setPeriodicWave(ac.createPeriodicWave(
@@ -444,7 +446,7 @@ function setLiveVoice(oscillator) {
     ));
     return;
   }
-  oscillator.type = S.tone === 'triangle' ? 'triangle' : (S.tone === 'bright' ? 'square' : 'sine');
+  oscillator.type = S.tone === 'triangle' ? 'triangle' : 'sine';
 }
 function scrub(p) {
   if (!S.fn || !S.info?.ok) return;
@@ -465,7 +467,7 @@ function scrub(p) {
   const hz = pitchOf(S.fn(x), S.info.lo, S.info.hi, S.mode === 'r');
   const now = ctx.currentTime;
   if (hz) osc.frequency.setTargetAtTime(hz, now, 0.015);
-  const liveLevel = ['soft', 'pure'].includes(S.tone) ? 0.3 : 0.14;
+  const liveLevel = S.tone === 'pure' ? 0.22 : 0.13;
   oscGain.gain.setTargetAtTime(hz ? liveLevel : 0, now, 0.02);
   graph.setPlayhead(p);
   showReadout(p);

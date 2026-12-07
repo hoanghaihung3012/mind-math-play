@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { interpolateMorph, prepareMorph } from '../pages/symbol-bands/glyph-morph.js';
+import { interpolateMorph, prepareMorph } from '../symbol-bands/glyph-morph.js';
 
 function square(x, y, size, hole = false) {
   return { hole, points: [
