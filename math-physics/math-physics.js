@@ -747,12 +747,12 @@ function setupPi() {
       <select id="pi-mass"><option value="100">100 kg</option><option value="10000" selected>10,000 kg</option><option value="1000000">1,000,000 kg</option></select>
     </label>
     ${rangeControl('Độ đàn hồi', 'pi-restitution', 0.88, 1, .01, 1)}
-    ${rangeControl('Tốc độ mô phỏng', 'pi-speed', 10, 220, 10, 90, '×')}
+    ${rangeControl('Tốc độ mô phỏng', 'pi-speed', 5, 220, 5, 45, '×')}
     ${actionButton('Chạy thí nghiệm', 'pi-run')}
     <div class="stat-card"><span>Va chạm</span><strong id="collision-count">0</strong></div>
     <div class="stat-card"><span>Kỳ vọng</span><strong id="expected-count">314</strong></div>
   `;
-  state.data = { mass: 10000, restitution: 1, speed: 90, count: 0, running: false, smallX: 0, bigX: 0, vs: 0, vb: -1, accumulator: 0, lastImpact: 0, audio: true, nextEvent: 'block' };
+  state.data = { mass: 10000, restitution: 1, speed: 45, count: 0, running: false, smallX: 0, bigX: 0, vs: 0, vb: -1, accumulator: 0, lastImpact: 0, audio: true, finished: false };
   resetPiPositions();
   document.querySelector('#pi-mass').onchange = (event) => {
     state.data.mass = Number(event.target.value);
@@ -761,7 +761,7 @@ function setupPi() {
   bindRange('pi-restitution', (value) => { state.data.restitution = value; }, (v) => v.toFixed(2));
   bindRange('pi-speed', (value) => { state.data.speed = value; }, (v) => `${v}×`);
   document.querySelector('#pi-run').onclick = () => {
-    if (state.data.nextEvent === 'done') resetPiExperiment();
+    if (state.data.finished) resetPiExperiment();
     state.data.running = !state.data.running;
     document.querySelector('#pi-run').textContent = state.data.running ? 'Tạm mô phỏng' : 'Tiếp tục';
   };
@@ -777,7 +777,7 @@ function resetPiPositions() {
 }
 
 function resetPiExperiment() {
-  Object.assign(state.data, { count: 0, running: false, vs: 0, vb: -1, accumulator: 0, lastImpact: 0, nextEvent: 'block' });
+  Object.assign(state.data, { count: 0, running: false, vs: 0, vb: -1, accumulator: 0, lastImpact: 0, finished: false });
   resetPiPositions();
   document.querySelector('#collision-count').textContent = '0';
   document.querySelector('#expected-count').textContent = Math.floor(Math.PI * Math.sqrt(state.data.mass));
@@ -787,13 +787,33 @@ function resetPiExperiment() {
 function updatePi(dt, now) {
   const data = state.data;
   if (!data.running) return;
-  data.accumulator += dt * data.speed;
+  let remaining = dt * data.speed / 30;
+  const pixelsPerVelocity = 60;
   let safety = 0;
-  while (data.accumulator >= 1 && safety++ < 8 && data.running) {
-    if (data.nextEvent === 'wall') {
+
+  while (remaining > 0 && safety++ < 1000 && data.running) {
+    const wallGap = data.smallX - data.smallSize / 2 - data.wall;
+    const blockGap = data.bigX - data.bigSize / 2 - (data.smallX + data.smallSize / 2);
+    const smallWallVelocity = data.vs * pixelsPerVelocity;
+    const relativeVelocity = (data.vs - data.vb) * pixelsPerVelocity;
+    const wallTime = smallWallVelocity < 0 ? Math.max(0, wallGap / -smallWallVelocity) : Infinity;
+    const blockTime = relativeVelocity > 0 ? Math.max(0, blockGap / relativeVelocity) : Infinity;
+    const collisionTime = Math.min(wallTime, blockTime);
+
+    if (!Number.isFinite(collisionTime) || collisionTime > remaining) {
+      data.smallX += smallWallVelocity * remaining;
+      data.bigX += data.vb * pixelsPerVelocity * remaining;
+      remaining = 0;
+      continue;
+    }
+
+    data.smallX += smallWallVelocity * collisionTime;
+    data.bigX += data.vb * pixelsPerVelocity * collisionTime;
+    remaining -= collisionTime;
+
+    if (wallTime <= blockTime) {
       data.smallX = data.wall + data.smallSize / 2;
       data.vs = -data.vs * data.restitution;
-      data.nextEvent = data.vb < data.vs ? 'block' : 'done';
     } else {
       const m = 1;
       const M = data.mass;
@@ -802,18 +822,17 @@ function updatePi(dt, now) {
       const big = data.vb;
       data.vs = ((m - e * M) * small + (1 + e) * M * big) / (m + M);
       data.vb = ((M - e * m) * big + (1 + e) * m * small) / (m + M);
-      data.smallX = state.width * .56;
-      data.bigX = data.smallX + data.smallSize / 2 + data.bigSize / 2 + 2;
-      data.nextEvent = data.vs < 0 ? 'wall' : 'done';
+      data.bigX = data.smallX + data.smallSize / 2 + data.bigSize / 2;
     }
     data.count++;
     data.lastImpact = now;
     document.querySelector('#collision-count').textContent = data.count.toLocaleString();
     if (data.count % Math.max(1, Math.floor(data.speed / 50)) === 0) playTone(620 + Math.random() * 120, .025);
-    data.accumulator -= 1;
-    if (data.nextEvent === 'done') {
+
+    if (data.vs >= 0 && data.vb >= 0 && data.vb > data.vs) {
+      data.finished = true;
       data.running = false;
-      data.accumulator = 0;
+      remaining = 0;
       document.querySelector('#pi-run').textContent = 'Chạy lại thí nghiệm';
     }
   }
@@ -832,11 +851,23 @@ function drawPi() {
   context.stroke();
   const impact = Math.max(0, 1 - (performance.now() - data.lastImpact) / 130);
   const blocks = [
-    { x: data.smallX, size: data.smallSize, label: '1 kg', color: '#35d4ec' },
-    { x: data.bigX, size: data.bigSize, label: `${data.mass.toLocaleString()} kg`, color: '#ffad4c' },
+    { x: data.smallX, size: data.smallSize, velocity: data.vs, label: '1 kg', color: '#35d4ec' },
+    { x: data.bigX, size: data.bigSize, velocity: data.vb, label: `${data.mass.toLocaleString()} kg`, color: '#ffad4c' },
   ];
   for (const block of blocks) {
     context.save();
+    const direction = Math.sign(block.velocity);
+    const trailLength = Math.min(72, Math.abs(block.velocity) * 24);
+    if (direction) {
+      context.strokeStyle = `${block.color}42`;
+      context.lineWidth = 2;
+      context.setLineDash([5, 5]);
+      context.beginPath();
+      context.moveTo(block.x - direction * block.size / 2, floorY - block.size / 2);
+      context.lineTo(block.x - direction * (block.size / 2 + trailLength), floorY - block.size / 2);
+      context.stroke();
+      context.setLineDash([]);
+    }
     context.shadowColor = block.color;
     context.shadowBlur = 15 + impact * 22;
     context.fillStyle = `${block.color}1c`;
@@ -848,6 +879,11 @@ function drawPi() {
     context.font = '500 10px "DM Mono", monospace';
     context.textAlign = 'center';
     context.fillText(block.label, block.x, floorY - block.size / 2 + 3);
+    if (direction && data.running) {
+      context.globalAlpha = .72;
+      context.font = '500 11px "DM Mono", monospace';
+      context.fillText(direction < 0 ? '←' : '→', block.x, floorY - block.size - 13);
+    }
     context.restore();
   }
   if (impact > 0) {
