@@ -1,97 +1,19 @@
 import { interpolateMorph, prepareMorph } from './glyph-morph.js';
+import { DEFAULT_BANDS, SYMBOL_INFO, SYMBOLS } from './symbol-library.js';
 
-const SYMBOLS = [
-  ['+', 'Plus', 'operators'], ['−', 'Minus', 'operators'], ['×', 'Multiply', 'operators'],
-  ['÷', 'Divide', 'operators'], ['=', 'Equal', 'operators'], ['≠', 'Not equal', 'operators'],
-  ['≈', 'Approximately', 'operators'], ['±', 'Plus minus', 'operators'], ['√', 'Square root', 'operators'],
-  ['∑', 'Summation', 'operators'], ['∏', 'Product', 'operators'], ['∫', 'Integral', 'operators'],
-  ['∂', 'Partial', 'operators'], ['∞', 'Infinity', 'operators'], ['π', 'Pi', 'greek'],
-  ['α', 'Alpha', 'greek'], ['β', 'Beta', 'greek'], ['γ', 'Gamma', 'greek'],
-  ['δ', 'Delta', 'greek'], ['θ', 'Theta', 'greek'], ['λ', 'Lambda', 'greek'],
-  ['μ', 'Mu', 'greek'], ['σ', 'Sigma', 'greek'], ['ω', 'Omega', 'greek'],
-  ['∀', 'For all', 'logic'], ['∃', 'Exists', 'logic'], ['∴', 'Therefore', 'logic'],
-  ['∵', 'Because', 'logic'], ['⇒', 'Implies', 'logic'], ['⇔', 'If and only if', 'logic'],
-  ['¬', 'Not', 'logic'], ['∧', 'And', 'logic'], ['∨', 'Or', 'logic'],
-  ['∈', 'Element of', 'sets'], ['∉', 'Not element of', 'sets'], ['∪', 'Union', 'sets'],
-  ['∩', 'Intersection', 'sets'], ['⊂', 'Subset', 'sets'], ['∅', 'Empty set', 'sets'],
-  ['ℝ', 'Real numbers', 'sets'], ['ℕ', 'Natural numbers', 'sets'],
-  ['≤', 'Less or equal', 'operators'], ['≥', 'Greater or equal', 'operators'],
-  ['°', 'Degree', 'operators'], ['Δ', 'Delta', 'greek'], ['Ω', 'Omega', 'greek'],
-  ['∇', 'Nabla', 'operators'], ['⊥', 'Perpendicular', 'operators'], ['∥', 'Parallel', 'operators'],
-];
-
-const BANDS = [
-  { name: 'BAND 01', color: '#35d4ec', symbols: ['+', '×', '∑', '∞'] },
-  { name: 'BAND 02', color: '#58e0a5', symbols: ['α', 'β', 'π', 'θ'] },
-  { name: 'BAND 03', color: '#ffad4c', symbols: ['∫', '√', '∂', '≈'] },
-  { name: 'BAND 04', color: '#bd8cff', symbols: ['∀', '∈', '⇒', '∅'] },
-];
-
-const SYMBOL_INFO = {
-  '+': ['Addition', 'Combines two values into one total.', '3 + 5 = 8'],
-  '−': ['Subtraction', 'Finds the difference between two values.', '8 − 5 = 3'],
-  '×': ['Multiplication', 'Scales a value by another value.', '3 × 4 = 12'],
-  '÷': ['Division', 'Splits a value into equal parts.', '12 ÷ 3 = 4'],
-  '=': ['Equality', 'Shows that two expressions have the same value.', '2 + 3 = 5'],
-  '≠': ['Not equal', 'States that two expressions are different.', '7 ≠ 5'],
-  '≈': ['Approximately equal', 'Compares values that are nearly, but not exactly, equal.', 'π ≈ 3.14'],
-  '±': ['Plus or minus', 'Shows that either sign or both possible values are allowed.', 'x = ±2'],
-  '√': ['Square root', 'Finds a number that multiplies by itself to give the input.', '√25 = 5'],
-  '∑': ['Summation', 'Adds a sequence of terms together.', '∑ 1 + 2 + 3 = 6'],
-  '∏': ['Product', 'Multiplies a sequence of factors together.', '∏ 1 · 2 · 3 = 6'],
-  '∫': ['Integral', 'Measures accumulation, area or a total over a continuous interval.', '∫₂⁴ x dx'],
-  '∂': ['Partial derivative', 'Measures how a multivariable function changes along one variable.', '∂f / ∂x'],
-  '∞': ['Infinity', 'Represents an unbounded quantity with no finite endpoint.', 'lim x → ∞'],
-  'π': ['Pi', 'The ratio of a circle’s circumference to its diameter.', 'C = 2πr'],
-  'α': ['Alpha', 'A Greek letter often used for an angle, coefficient or significance level.', 'α = 30°'],
-  'β': ['Beta', 'A Greek letter commonly used for an angle, coefficient or beta value.', 'y = α + βx'],
-  'γ': ['Gamma', 'A Greek letter used for angles, constants and the gamma function.', 'γ = 0.577…'],
-  'δ': ['Small delta', 'Often means a small change, variation or error.', 'δx → 0'],
-  'θ': ['Theta', 'A Greek letter most often used to represent an angle.', 'sin(θ)'],
-  'λ': ['Lambda', 'Represents wavelength, an eigenvalue or a scaling parameter.', 'E = hc / λ'],
-  'μ': ['Mu', 'Commonly represents a mean, population parameter or micro-scale value.', 'μ = 5'],
-  'σ': ['Sigma', 'Commonly represents standard deviation or a sum-related parameter.', 'σ² = variance'],
-  'ω': ['Omega', 'Often represents angular velocity, frequency or an endpoint value.', 'ω = 2πf'],
-  '∀': ['For all', 'States that a condition holds for every member of a set.', '∀x ∈ ℝ'],
-  '∃': ['There exists', 'States that at least one matching object or value exists.', '∃x: x² = 4'],
-  '∴': ['Therefore', 'Introduces a conclusion that follows from previous statements.', 'A = B, ∴ B = A'],
-  '∵': ['Because', 'Introduces the reason for a preceding mathematical statement.', 'x = 2 ∵ x − 2 = 0'],
-  '⇒': ['Implies', 'Shows that one statement logically leads to another.', 'x = 2 ⇒ x² = 4'],
-  '⇔': ['If and only if', 'Shows that two statements imply one another.', 'x = 0 ⇔ x² = 0'],
-  '¬': ['Not', 'Negates a logical statement.', '¬P'],
-  '∧': ['Logical and', 'True when both connected statements are true.', 'P ∧ Q'],
-  '∨': ['Logical or', 'True when at least one connected statement is true.', 'P ∨ Q'],
-  '∈': ['Element of', 'Shows that an object belongs to a set.', '2 ∈ ℕ'],
-  '∉': ['Not an element of', 'Shows that an object does not belong to a set.', '−1 ∉ ℕ'],
-  '∪': ['Union', 'Combines every element from two sets.', 'A ∪ B'],
-  '∩': ['Intersection', 'Keeps only elements shared by two sets.', 'A ∩ B'],
-  '⊂': ['Proper subset', 'Every element of one set belongs to another, but the sets differ.', 'A ⊂ B'],
-  '∅': ['Empty set', 'Represents a set with no elements.', 'A ∩ B = ∅'],
-  'ℝ': ['Real numbers', 'Represents all numbers on the continuous real-number line.', 'x ∈ ℝ'],
-  'ℕ': ['Natural numbers', 'Represents the set of counting numbers.', 'ℕ = {1, 2, 3, …}'],
-  '≤': ['Less than or equal', 'Shows that one value is below or equal to another.', 'x ≤ 10'],
-  '≥': ['Greater than or equal', 'Shows that one value is above or equal to another.', 'x ≥ 0'],
-  '°': ['Degree', 'Marks an angle measured in degrees.', '90°'],
-  'Δ': ['Capital delta', 'Represents a finite change or difference between two values.', 'Δx = x₂ − x₁'],
-  'Ω': ['Capital omega', 'Can represent a sample space, an ohm or an angular bound.', 'Ω = {H, T}'],
-  '∇': ['Nabla', 'An operator for gradient and directional change in a field.', '∇f'],
-  '⊥': ['Perpendicular', 'Indicates that two lines or vectors meet at 90 degrees.', 'a ⊥ b'],
-  '∥': ['Parallel', 'Indicates that lines or vectors never meet and share a direction.', 'a ∥ b'],
-};
-
-const defaults = BANDS.map((band) => ({ ...band, symbols: [...band.symbols] }));
+const BANDS = DEFAULT_BANDS.map((band) => ({ ...band, symbols: [...band.symbols] }));
 let activeBand = 'all';
 let filter = 'all';
 let playing = false;
 let intervalId = null;
 let speed = 1;
-const positions = [0, 0, 0, 0];
+const positions = BANDS.map(() => 0);
 positions.all = { symbol: 0, band: 0 };
 const glyphCache = new Map();
 const MORPH_DURATION = 1180;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const tabs = document.querySelector('#band-tabs');
+const bandSelect = document.querySelector('#band-select');
 const grid = document.querySelector('#symbol-grid');
 const stage = document.querySelector('#bands-stage');
 const playButton = document.querySelector('#play');
@@ -110,7 +32,7 @@ let audioContext = null;
 let soundEnabled = true;
 let activeSoundNodes = [];
 
-const waitForFonts = document.fonts?.ready || Promise.resolve();
+const glyphFont = getComputedStyle(document.documentElement).getPropertyValue('--math').trim();
 
 async function unlockAudio() {
   if (!soundEnabled) return;
@@ -189,30 +111,52 @@ function playMorphSound(symbol, duration) {
   activeSoundNodes = [tone, overtone, noise];
 }
 
-function renderTabs() {
-  tabs.innerHTML = `
-    <button class="band-tab band-tab-all" type="button" role="tab" aria-selected="${activeBand === 'all'}"
-      data-band="all" style="--band-color:#f4f0df">ALL</button>
-  ` + BANDS.map((band, index) => `
-    <button class="band-tab" type="button" role="tab" aria-selected="${index === activeBand}"
-      data-band="${index}" style="--band-color:${band.color}">
-      ${band.name}
-    </button>
-  `).join('');
+function renderBandPicker() {
+  const all = document.createElement('option');
+  all.value = 'all';
+  all.textContent = 'ALL BANDS';
+  const groups = new Map();
+  BANDS.forEach((band, index) => {
+    if (!groups.has(band.group)) {
+      const group = document.createElement('optgroup');
+      group.label = band.group;
+      groups.set(band.group, group);
+    }
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = `${band.name} · ${band.title}`;
+    groups.get(band.group).append(option);
+  });
+  bandSelect.replaceChildren(all, ...groups.values());
+  bandSelect.value = String(activeBand);
 }
 
 function renderLibrary() {
   const query = document.querySelector('#symbol-search').value.trim().toLowerCase();
-  const symbols = SYMBOLS.filter(([symbol, name, category]) =>
+  const symbols = SYMBOLS.filter(([symbol, name, category, explanation]) =>
     (filter === 'all' || category === filter) &&
-    (!query || symbol.toLowerCase().includes(query) || name.toLowerCase().includes(query)));
+    (!query || symbol.toLowerCase().includes(query) || name.toLowerCase().includes(query) ||
+      explanation.toLowerCase().includes(query)));
 
-  grid.innerHTML = symbols.length ? symbols.map(([symbol, name]) => {
-    const selected = activeBand === 'all' || BANDS[activeBand].symbols.includes(symbol);
-    return `<button class="symbol-option${selected ? ' selected' : ''}" type="button"
-      data-symbol="${symbol}" title="${name}" aria-label="${name}${selected ? ', selected' : ''}"
-      aria-pressed="${selected}" style="--active-color:${activeBand === 'all' ? '#f4f0df' : BANDS[activeBand].color}">${symbol}</button>`;
-  }).join('') : '<p class="empty-search">No symbols found.</p>';
+  if (!symbols.length) {
+    grid.innerHTML = '<p class="empty-search">No characters found.</p>';
+    return;
+  }
+  grid.replaceChildren(...symbols.map(([symbol, name]) => {
+    const selected = activeBand === 'all'
+      ? BANDS.some((band) => band.symbols.includes(symbol))
+      : BANDS[activeBand].symbols.includes(symbol);
+    const button = document.createElement('button');
+    button.className = `symbol-option${selected ? ' selected' : ''}${[...symbol].length > 1 ? ' multi-glyph' : ''}`;
+    button.type = 'button';
+    button.dataset.symbol = symbol;
+    button.title = name;
+    button.setAttribute('aria-label', `${name}${selected ? ', selected' : ''}`);
+    button.setAttribute('aria-pressed', String(selected));
+    button.style.setProperty('--active-color', activeBand === 'all' ? '#f4f0df' : BANDS[activeBand].color);
+    button.textContent = symbol;
+    return button;
+  }));
 }
 
 function renderStage() {
@@ -221,25 +165,29 @@ function renderStage() {
   morph = null;
   const band = currentBand();
   const symbol = currentSymbol();
-  const [title, explanation, example] = SYMBOL_INFO[symbol];
   stage.innerHTML = `
     <article class="morph-band selected" data-band="${activeBand}"
       style="--band-color:${band.color};--speed:${speed}" aria-label="${band.name} symbol morph">
       <div class="band-head">
-        <span class="band-name">${band.name} · SYMBOL ${currentSymbolPosition() + 1}/${band.symbols.length}</span>
+        <div class="band-heading">
+          <span class="band-name"></span>
+          <a class="band-title" target="_blank" rel="noopener noreferrer"></a>
+        </div>
         <i class="band-status" aria-hidden="true"></i>
       </div>
       <div class="glyph-stage">
         <canvas class="morph-canvas" aria-hidden="true"></canvas>
-        <span class="glyph">${symbol}</span>
+        <span class="glyph"></span>
       </div>
       <div class="symbol-explanation" aria-live="polite">
-        <span class="symbol-meaning">${title}</span>
-        <p>${explanation}</p>
-        <code>${example}</code>
+        <span class="symbol-meaning"></span>
+        <p></p>
+        <code></code>
       </div>
     </article>
   `;
+  stage.querySelector('.glyph').textContent = symbol;
+  updateSymbolCopy(symbol);
   stage.classList.toggle('playing', playing);
   updateDetails();
   waitForFonts.then(() => {
@@ -249,22 +197,18 @@ function renderStage() {
 
 function updateDetails() {
   const band = currentBand();
-  detailLabel.textContent = `${band.name} · ${band.symbols.length} symbol${band.symbols.length === 1 ? '' : 's'}`;
+  const count = activeBand === 'all'
+    ? BANDS.reduce((total, item) => total + item.symbols.length, 0)
+    : band.symbols.length;
+  detailLabel.textContent = `${activeBand === 'all' ? `${BANDS.length} bands` : band.name} · ${count} symbol${count === 1 ? '' : 's'}`;
 }
 
 function currentBand() {
-  return activeBand === 'all'
-    ? { name: 'ALL BANDS', color: BANDS[positions.all.band].color, symbols: allSymbols() }
-    : BANDS[activeBand];
-}
-
-function allSymbols() {
-  return SYMBOLS.map(([symbol]) => symbol);
+  return BANDS[activeBand === 'all' ? positions.all.band : activeBand];
 }
 
 function currentSymbol() {
-  if (activeBand === 'all') return allSymbols()[positions.all.symbol] || '+';
-  return BANDS[activeBand].symbols[positions[activeBand]] || '+';
+  return currentBand().symbols[currentSymbolPosition()];
 }
 
 function currentSymbolPosition() {
@@ -279,8 +223,17 @@ function sampleGlyph(symbol) {
   const context = canvas.getContext('2d', { willReadFrequently: true });
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = '#fff';
-  context.font = '310px "DM Serif Display", Georgia, serif';
-  const metrics = context.measureText(symbol);
+  context.font = `310px ${glyphFont}`;
+  let metrics = context.measureText(symbol);
+  const scale = Math.min(
+    1,
+    (canvas.width - 40) / (metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight),
+    (canvas.height - 40) / (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent),
+  );
+  if (scale < 1) {
+    context.font = `${310 * scale}px ${glyphFont}`;
+    metrics = context.measureText(symbol);
+  }
   context.fillText(
     symbol,
     canvas.width / 2 + (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2,
@@ -363,12 +316,16 @@ function updateSymbolCopy(symbol) {
   const [title, explanation, example] = SYMBOL_INFO[symbol];
   const bandElement = stage.querySelector('.morph-band');
   if (!bandElement) return;
+  bandElement.setAttribute('aria-label', `${currentBand().name} symbol morph`);
   bandElement.querySelector('.symbol-meaning').textContent = title;
   bandElement.querySelector('.symbol-explanation p').textContent = explanation;
   bandElement.querySelector('.symbol-explanation code').textContent = example;
   const band = currentBand();
   bandElement.querySelector('.band-name').textContent =
-  `${band.name} · SYMBOL ${currentSymbolPosition() + 1}/${band.symbols.length}`;
+    `${band.name} · SYMBOL ${currentSymbolPosition() + 1}/${band.symbols.length}`;
+  const titleLink = bandElement.querySelector('.band-title');
+  titleLink.textContent = band.title;
+  titleLink.href = band.sourceUrl;
 }
 
 function morphGlyph(bandElement, nextSymbol) {
@@ -421,11 +378,11 @@ function advance() {
   const band = currentBand();
   if (!element || !band.symbols.length) return;
   if (activeBand === 'all') {
-    positions.all.symbol = (positions.all.symbol + 1) % band.symbols.length;
-    positions.all.band = Math.min(
-      BANDS.length - 1,
-      Math.floor(positions.all.symbol / Math.ceil(band.symbols.length / BANDS.length)),
-    );
+    positions.all.symbol += 1;
+    if (positions.all.symbol === band.symbols.length) {
+      positions.all.symbol = 0;
+      positions.all.band = (positions.all.band + 1) % BANDS.length;
+    }
   } else {
     positions[activeBand] = (positions[activeBand] + 1) % band.symbols.length;
   }
@@ -448,7 +405,7 @@ async function setPlaying(next) {
   playButton.classList.toggle('playing', playing);
   stage.classList.toggle('playing', playing);
   playButton.querySelector('span').textContent = playing ? 'Pause morph' : 'Play morph';
-  playButton.setAttribute('aria-label', playing ? 'Pause all bands' : 'Play all bands');
+  playButton.setAttribute('aria-label', playing ? 'Pause morph' : 'Play morph');
   stateLabel.textContent = playing ? 'MORPHING LIVE' : 'READY TO MORPH';
   if (!playing) {
     cancelAnimationFrame(morphFrame);
@@ -469,7 +426,7 @@ async function setPlaying(next) {
 function selectBand(index) {
   if (index === activeBand) return;
   activeBand = index;
-  renderTabs();
+  bandSelect.value = String(index);
   renderLibrary();
   renderStage();
 }
@@ -493,9 +450,8 @@ window.addEventListener('resize', () => {
   if (displayedContours.length) drawContours(displayedContours, displayedColor);
 });
 
-tabs.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-band]');
-  if (button) selectBand(button.dataset.band === 'all' ? 'all' : Number(button.dataset.band));
+bandSelect.addEventListener('change', () => {
+  selectBand(bandSelect.value === 'all' ? 'all' : Number(bandSelect.value));
 });
 
 grid.addEventListener('click', (event) => {
@@ -504,6 +460,7 @@ grid.addEventListener('click', (event) => {
 });
 
 stage.addEventListener('click', (event) => {
+  if (event.target.closest('a')) return;
   const band = event.target.closest('[data-band]');
   if (band) selectBand(band.dataset.band === 'all' ? 'all' : Number(band.dataset.band));
 });
@@ -544,15 +501,17 @@ document.querySelector('#shuffle').addEventListener('click', () => {
     band.symbols = shuffled;
     positions[index] = 0;
   });
+  positions.all = { symbol: 0, band: 0 };
   renderLibrary();
   renderStage();
 });
 
 document.querySelector('#reset').addEventListener('click', () => {
   BANDS.forEach((band, index) => {
-    band.symbols = [...defaults[index].symbols];
+    band.symbols = [...DEFAULT_BANDS[index].symbols];
     positions[index] = 0;
   });
+  positions.all = { symbol: 0, band: 0 };
   renderLibrary();
   renderStage();
 });
@@ -561,6 +520,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopSound();
 });
 
-renderTabs();
+renderBandPicker();
 renderLibrary();
+// Request all fallback fonts before caching any glyph outlines.
+grid.getBoundingClientRect();
+const waitForFonts = document.fonts?.ready || Promise.resolve();
 renderStage();

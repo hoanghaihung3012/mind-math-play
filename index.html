@@ -21,6 +21,14 @@
     </a>
     <div class="header-actions">
       <span class="header-note" data-i18n="headerNote">Ideas you can see and hear</span>
+      <button class="music-toggle" id="music-toggle" type="button" aria-label="Play Christmas music" aria-pressed="false">
+        <svg class="music-on-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="6.5" cy="18" rx="2.5" ry="2" fill="currentColor"/>
+          <ellipse cx="16.5" cy="16" rx="2.5" ry="2" fill="currentColor"/>
+        </svg>
+        <span data-i18n="musicOff">Carols off</span>
+      </button>
       <button class="language-toggle" id="language-toggle" type="button" aria-label="Change language">
         <span data-lang-option="en">EN</span>
         <i></i>
@@ -28,6 +36,8 @@
       </button>
     </div>
   </header>
+  <div class="festive-lights" aria-hidden="true"></div>
+  <div class="snowfall" aria-hidden="true"></div>
 
   <main class="home-main">
     <section class="intro" aria-labelledby="home-title">
@@ -53,13 +63,30 @@
           <span data-i18n="mascotText">Ready when curiosity strikes.</span>
         </div>
       </div>
+      <div class="holiday-scene" aria-hidden="true">
+        <div class="holiday-glow"></div>
+        <div class="christmas-tree">
+          <span class="tree-star">✦</span>
+          <i class="tree-tier tree-tier-one"></i>
+          <i class="tree-tier tree-tier-two"></i>
+          <i class="tree-tier tree-tier-three"></i>
+          <i class="tree-trunk"></i>
+          <b class="ornament ornament-one"></b>
+          <b class="ornament ornament-two"></b>
+          <b class="ornament ornament-three"></b>
+          <b class="ornament ornament-four"></b>
+          <b class="ornament ornament-five"></b>
+        </div>
+        <div class="gift gift-one"></div>
+        <div class="gift gift-two"></div>
+      </div>
     </section>
 
     <section class="experience-list" aria-label="Interactive math experiences">
       <div class="grid-glow"></div>
       <div class="experience-heading">
         <p data-i18n="experiencesKicker">INTERACTIVE EXPERIENCES</p>
-        <span data-i18n="experiencesCount">5 ways to explore</span>
+        <span data-i18n="experiencesCount">6 ways to explore</span>
       </div>
 
       <div class="feature-list">
@@ -143,6 +170,24 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
             </span>
             <span class="feature-description" data-i18n="physicsDescription">Drop symbols, stretch waves, balance equations and uncover π through interactive physics.</span>
+            <span class="feature-meta"><i class="live-dot"></i><span data-i18n="playNow">Play now</span></span>
+          </div>
+        </a>
+
+        <a class="feature-card feature-active feature-games" href="math-games/">
+          <div class="feature-number">06</div>
+          <div class="feature-visual games-visual" aria-hidden="true">
+            <span class="game-orb game-one">1</span>
+            <span class="game-orb game-plus">+</span>
+            <span class="game-orb game-infinity">∞</span>
+          </div>
+          <div class="feature-content">
+            <span class="feature-kicker" data-i18n="gamesKicker">PLAY WITH PHYSICS</span>
+            <span class="feature-title">
+              <span>Math Games</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </span>
+            <span class="feature-description" data-i18n="gamesDescription">Merge glowing symbols, slice shapes and solve physics puzzles one game at a time.</span>
             <span class="feature-meta"><i class="live-dot"></i><span data-i18n="playNow">Play now</span></span>
           </div>
         </a>

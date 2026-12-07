@@ -2,7 +2,7 @@
 
 Type a formula and hear its graph. As the variable sweeps its range, the function's value becomes pitch: low values play at 100 Hz and high values at 2000 Hz.
 
-The homepage opens four playable experiences: Function Sound, Fourier Transform Drawing, Math Symbol Bands and Math in Christmas. Pages support English and Vietnamese, with the selected language saved locally. Built with plain HTML, CSS and JavaScript. The Function Sound graph is a [p5.js](https://p5js.org) sketch that uses animation helpers from [Manim.js](https://github.com/JazonJiao/Manim.js). Fourier Transform Drawing uses [D3](https://d3js.org), TopoJSON and Natural Earth geometry from `world-atlas`. Math Symbol Bands also uses D3 to trace glyph outlines for canvas morphing.
+The homepage opens interactive experiences for functions, Fourier drawings, symbol morphing, seasonal math, physics and arcade games. Pages are built with plain HTML, CSS and JavaScript. The Function Sound graph is a [p5.js](https://p5js.org) sketch that uses animation helpers from [Manim.js](https://github.com/JazonJiao/Manim.js). Fourier Transform Drawing uses [D3](https://d3js.org), TopoJSON and Natural Earth geometry from `world-atlas`. Math Symbol Bands also uses D3 to trace glyph outlines for canvas morphing, while Suika Math uses [Matter.js](https://brm.io/matter-js/) for rigid-body physics and compound symbol shapes.
 
 ## Features
 
@@ -14,9 +14,12 @@ The homepage opens four playable experiences: Function Sound, Fourier Transform 
 - A share link stored in the URL hash, and a dark/light theme
 - An interactive D3 globe with searchable country selection and smooth rotation
 - Discrete Fourier reconstruction of country outlines with adjustable circles, speed and detail
-- Four customizable symbol bands with smooth, antialiased contour morphing loops, soft glow, and pause/speed controls that preserve the current shape
+- SpectrumVerse52 casts for Bands 1–17, Band α, Informational 1, the Band 1 remake and the Set Brackets recommendation, with 55 searchable characters and customizable, antialiased morph loops
 - Eight Christmas math functions synchronized to a generated public-domain holiday tune
 - Four original arrangements of public-domain Christmas carols, selectable in the player
+- Six playable arcade modes: Suika Math, Math 2048, Slash the Proof, Sigma Sling, Vector Drift and Orbit Keeper
+- Matter.js rigid bodies, polygon clipping, custom vector forces and N-body gravity power the games
+- Canvas games support pointer/touch controls, keyboard controls where relevant, sound effects and saved high scores
 
 ## Run locally
 
@@ -38,6 +41,12 @@ python3 -m http.server 5173
 
 Run the focused morph geometry tests with `npm test` (Node's built-in test runner).
 
+## Symbol band reference
+
+Character names, glyph spellings and band titles follow the [Math Symbols Band episode list](https://math-symbols-band.fandom.com/wiki/Episodes) and [character reference](https://math-symbols-band.fandom.com/wiki/Characters) for [SpectrumVerse52](https://www.youtube.com/@SpectrumVerse52). Presets use each band's featured cast; original and flashback characters are also available in the library for customization. Band 7 uses Partial (`∂`) from the 1–16 compilation, while the original Function Symbol (`f(x)`) remains selectable.
+
+ALL BANDS plays each band's loop in order, preserving returning characters and the correct band color. Shuffle customizes the loops; Reset restores the reference casts. Multi-character designs such as `log`, `^^` and `s(n)` are fitted to the canvas without clipping. STIX Two Math and Noto Sans Yi provide the mathematical and stylized glyphs.
+
 ## Project layout
 
 ```
@@ -47,6 +56,7 @@ function-sound/                  Function Sound page, UI, graph and audio
 fourier-drawing/                 Fourier country drawing page
 symbol-bands/                    symbol library and morphing studio
 christmas-math/                   Christmas graph page and audio controls
+math-games/                       physics-based math arcade and Suika Math
 shared/css/base.css              shared base styles
 shared/js/parser.js              shared formula parser and MathML renderer
 assets/images/                   logos and illustrations
@@ -55,6 +65,7 @@ assets/data/                     local map geometry
 scripts/generate_christmas_tracks.py reproducible synth fallback
 vendor/Manim.js                  git submodule (JazonJiao/Manim.js)
 vendor/d3                        local D3 and TopoJSON runtime
+vendor/matter.min.js             local Matter.js rigid-body runtime
 ```
 
 ## Deploy

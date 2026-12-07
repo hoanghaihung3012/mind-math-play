@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
-  --bg: #05091e;
-  --bg-grid: rgba(124, 151, 197, .09);
+  --bg: #070817;
+  --bg-grid: rgba(162, 132, 91, .07);
   --panel: #0a102a;
   --ink: #f4f0df;
   --muted: #a8abc0;
@@ -23,7 +23,8 @@ body {
   background:
     linear-gradient(var(--bg-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
-    radial-gradient(circle at 72% 40%, rgba(27, 93, 138, .16), transparent 32%),
+    radial-gradient(circle at 76% 16%, rgba(176, 73, 60, .13), transparent 30%),
+    radial-gradient(circle at 24% 72%, rgba(24, 112, 75, .15), transparent 34%),
     var(--bg);
   background-size: 88px 88px, 88px 88px, auto, auto;
   color: var(--ink);
@@ -43,6 +44,68 @@ a { color: inherit; }
   position: relative;
   z-index: 10;
 }
+.home-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 12px;
+  border-top: 1px solid rgba(129, 116, 86, .55);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.festive-lights {
+  position: absolute;
+  z-index: 12;
+  top: 72px;
+  left: 0;
+  right: 0;
+  height: 34px;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 4vw;
+  pointer-events: none;
+}
+.festive-lights i {
+  width: 7px;
+  height: 11px;
+  margin-top: calc(var(--drop) * 1px);
+  border-radius: 45% 45% 55% 55%;
+  background: var(--bulb);
+  box-shadow: 0 0 7px var(--bulb), 0 0 18px color-mix(in srgb, var(--bulb) 45%, transparent);
+  opacity: .72;
+  animation: low-glow 5s ease-in-out infinite;
+  animation-delay: calc(var(--delay) * -.4s);
+}
+.festive-lights i::before {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 4px;
+  margin: -3px auto 0;
+  background: #59605a;
+}
+.snowfall {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowfall i {
+  position: absolute;
+  top: -14px;
+  left: calc(var(--x) * 1%);
+  width: calc(var(--size) * 1px);
+  height: calc(var(--size) * 1px);
+  border-radius: 50%;
+  background: #e9f8ff;
+  box-shadow: 0 0 5px rgba(220, 246, 255, .42);
+  opacity: var(--opacity);
+  animation: snow-fall calc(var(--duration) * 1s) linear infinite;
+  animation-delay: calc(var(--delay) * -1s);
+}
 
 .brand {
   display: inline-flex;
@@ -60,6 +123,29 @@ a { color: inherit; }
   letter-spacing: .08em;
   text-transform: uppercase;
 }
+.music-toggle {
+  min-height: 38px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(246, 189, 96, .2);
+  border-radius: 999px;
+  background: rgba(246, 189, 96, .045);
+  color: #9ba0af;
+  font: 500 10px/1 var(--mono);
+  letter-spacing: .05em;
+  cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.music-toggle svg { width: 16px; height: 16px; color: var(--orange); }
+.music-toggle:hover,
+.music-toggle[aria-pressed="true"] {
+  border-color: rgba(246, 189, 96, .45);
+  background: rgba(246, 189, 96, .09);
+  color: var(--ink);
+}
+.music-toggle[aria-pressed="true"] svg { filter: drop-shadow(0 0 6px rgba(246,161,58,.55)); }
 .language-toggle {
   display: flex;
   align-items: center;
@@ -90,6 +176,7 @@ a { color: inherit; }
   flex-direction: column;
   align-items: flex-start;
   position: relative;
+  isolation: isolate;
 }
 .equation {
   margin: clamp(8px, 2vh, 22px) 0 38px;
@@ -131,12 +218,71 @@ h1 {
   grid-template-columns: 112px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
+  position: relative;
+  z-index: 2;
 }
 .sigma-body { width: 112px; height: auto; display: block; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0,0,0,.22)); }
 .mascot-copy { display: flex; flex-direction: column; gap: 5px; }
 .mascot-label { color: var(--cyan); font: 500 9px/1 var(--mono); letter-spacing: .14em; }
 .mascot-copy strong { font: 400 27px/1.1 var(--serif); }
 .mascot-copy > span:last-child { color: #8f96ad; font-size: 12px; }
+.holiday-scene {
+  position: absolute;
+  z-index: -1;
+  right: -18px;
+  bottom: 40px;
+  width: 175px;
+  height: 220px;
+  opacity: .68;
+  pointer-events: none;
+}
+.holiday-glow {
+  position: absolute;
+  inset: 35px -35px -28px -30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 155, 57, .16), rgba(37, 112, 76, .09) 46%, transparent 70%);
+  filter: blur(4px);
+}
+.christmas-tree {
+  position: absolute;
+  right: 16px;
+  bottom: 20px;
+  width: 132px;
+  height: 176px;
+  filter: drop-shadow(0 16px 16px rgba(0,0,0,.3));
+}
+.tree-star {
+  position: absolute;
+  z-index: 3;
+  top: -2px;
+  left: 55px;
+  color: #f7c96b;
+  font-size: 27px;
+  text-shadow: 0 0 12px rgba(247,201,107,.85), 0 0 25px rgba(247,201,107,.3);
+  animation: star-breathe 4s ease-in-out infinite;
+}
+.tree-tier {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(145deg, #287a52, #123b31 76%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.tree-tier-one { top: 29px; width: 76px; height: 63px; }
+.tree-tier-two { top: 64px; width: 105px; height: 78px; }
+.tree-tier-three { top: 105px; width: 132px; height: 72px; }
+.tree-trunk { position: absolute; left: 58px; bottom: 0; width: 17px; height: 25px; border-radius: 2px; background: #6c4430; }
+.ornament { position: absolute; z-index: 4; width: 7px; height: 7px; border-radius: 50%; background: var(--ornament); color: var(--ornament); box-shadow: 0 0 8px currentColor; animation: low-glow 5.8s ease-in-out infinite; }
+.ornament-one { --ornament: #f05e58; left: 54px; top: 61px; }
+.ornament-two { --ornament: #f5c568; left: 80px; top: 82px; animation-delay: -1.1s; }
+.ornament-three { --ornament: #79d8ed; left: 38px; top: 108px; animation-delay: -2.2s; }
+.ornament-four { --ornament: #df7bb9; left: 91px; top: 127px; animation-delay: -3.3s; }
+.ornament-five { --ornament: #f1d9a2; left: 60px; top: 145px; animation-delay: -4.4s; }
+.gift { position: absolute; bottom: 15px; width: 31px; height: 25px; border-radius: 2px; box-shadow: 0 6px 13px rgba(0,0,0,.24); }
+.gift::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 5px; background: rgba(248,210,123,.8); }
+.gift::after { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 4px; background: rgba(248,210,123,.8); }
+.gift-one { left: 12px; background: #9d343b; transform: rotate(-4deg); }
+.gift-two { left: 37px; bottom: 9px; width: 26px; height: 21px; background: #295a74; transform: rotate(5deg); }
 
 .experience-list {
   align-self: stretch;
@@ -146,8 +292,9 @@ h1 {
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
   background:
-    radial-gradient(circle at 50% 38%, rgba(36, 95, 138, .18), transparent 35%),
-    linear-gradient(rgba(5, 9, 30, .3), rgba(5, 9, 30, .66));
+    radial-gradient(circle at 50% 18%, rgba(174, 76, 56, .12), transparent 32%),
+    radial-gradient(circle at 50% 82%, rgba(35, 119, 75, .12), transparent 42%),
+    linear-gradient(rgba(5, 9, 30, .3), rgba(5, 9, 30, .74));
 }
 .grid-glow {
   position: absolute;
@@ -191,10 +338,12 @@ h1 {
   grid-template-columns: 18px 88px minmax(0, 1fr);
   align-items: center;
   gap: 13px;
-  border: 1px solid rgba(105, 183, 216, .22);
+  border: 1px solid rgba(158, 160, 126, .18);
   border-radius: 3px;
   text-decoration: none;
-  background: linear-gradient(135deg, rgba(13, 26, 53, .94), rgba(7, 12, 33, .9));
+  background:
+    linear-gradient(135deg, rgba(31, 31, 48, .94), rgba(7, 18, 29, .92)),
+    radial-gradient(circle at 0 0, rgba(246,161,58,.08), transparent 45%);
   box-shadow: 0 22px 70px rgba(0,0,0,.28);
   transition: border-color .25s, transform .25s, box-shadow .25s;
 }
@@ -246,8 +395,41 @@ h1 {
 .physics-visual i:nth-of-type(1) { left: 25px; top: 22px; color: var(--cyan); }
 .physics-visual i:nth-of-type(2) { right: 22px; top: 43px; color: var(--green); background: currentColor; }
 .physics-visual i:nth-of-type(3) { left: 35px; bottom: 17px; color: var(--orange); background: currentColor; }
+.feature-games { border-color: rgba(246,161,58,.28); }
+.feature-games:hover { border-color: rgba(246,161,58,.58); }
+.games-visual {
+  overflow: visible;
+  background:
+    radial-gradient(circle at 50% 55%, rgba(246,161,58,.16), transparent 55%),
+    linear-gradient(145deg, rgba(24,30,61,.96), rgba(7,12,33,.96));
+}
+.game-orb {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 400 18px/1 var(--serif);
+  box-shadow: 0 0 13px color-mix(in srgb, currentColor 28%, transparent), inset 0 0 12px color-mix(in srgb, currentColor 12%, transparent);
+}
+.game-one { width: 29px; height: 29px; left: 13px; top: 38px; color: var(--cyan); }
+.game-plus { width: 37px; height: 37px; left: 37px; top: 15px; color: var(--orange); font-size: 25px; }
+.game-infinity { width: 33px; height: 33px; right: 5px; bottom: 8px; color: var(--green); }
 .math-orbit { position: absolute; right: 18px; top: 19%; display: grid; gap: 36px; color: rgba(125,180,211,.13); font: 32px var(--serif); }
 .math-orbit span:nth-child(2) { font-size: 52px; }
+
+@keyframes low-glow {
+  0%, 100% { opacity: .5; filter: brightness(.78); }
+  50% { opacity: .95; filter: brightness(1.18); }
+}
+@keyframes star-breathe {
+  0%, 100% { transform: scale(.94) rotate(-5deg); opacity: .72; }
+  50% { transform: scale(1.06) rotate(5deg); opacity: 1; }
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, -20px, 0); }
+  to { transform: translate3d(calc((var(--drift)) * 1px), 105vh, 0); }
+}
 
 .home-footer {
   height: 52px;
@@ -281,6 +463,7 @@ h1 {
   .header-note { display: none; }
   .home-main { grid-template-columns: 1fr; padding: 0 24px; }
   .intro { padding: 54px 0 50px; }
+  .holiday-scene { right: 4vw; bottom: 25px; }
   .experience-list { min-height: 650px; border-top: 1px solid var(--line); }
   .home-footer { margin-top: 0; }
 }
@@ -293,8 +476,12 @@ h1 {
   .home-header { height: 70px; padding: 0 18px; }
   .brand { font-size: 14px; }
   .brand img { width: 30px; height: 30px; }
+  .header-actions { gap: 8px; }
+  .music-toggle { width: 35px; min-height: 35px; padding: 0; justify-content: center; }
+  .music-toggle span { display: none; }
   .home-main { padding: 0 18px; }
   .intro { padding-top: 38px; }
+  .holiday-scene { right: -15px; bottom: 28px; width: 145px; transform: scale(.78); transform-origin: right bottom; opacity: .46; }
   .equation { margin: 16px 0 35px; gap: 8px; font-size: 41px; }
   h1 { font-size: 42px; }
   .mascot { margin-top: 24px; }
@@ -313,4 +500,5 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .snowfall { display: none; }
 }

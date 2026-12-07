@@ -35,8 +35,9 @@ jobs:
           mkdir -p _site/vendor/d3
           mkdir -p _site/assets
           cp index.html _site/
-          cp -R home function-sound fourier-drawing symbol-bands christmas-math math-physics shared assets _site/
+          cp -R home function-sound fourier-drawing symbol-bands christmas-math math-physics math-games shared assets _site/
           cp vendor/d3/{d3.min,topojson-client.min}.js _site/vendor/d3/
+          cp vendor/matter.min.js _site/vendor/
           cp vendor/Manim.js/lib/p5/p5.min.js _site/vendor/Manim.js/lib/p5/
           cp vendor/Manim.js/src/{globals,graphics,timer,utils}.js _site/vendor/Manim.js/src/
       - name: Upload site

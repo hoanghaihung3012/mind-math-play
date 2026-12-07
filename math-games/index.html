@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trò chơi toán học dựa trên vật lý: ghép ký hiệu, chém hình học và giải câu đố lực.">
+  <meta name="theme-color" content="#05091e">
+  <title>Math Games · Mind Math Play</title>
+  <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="math-games.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Về trang chủ Mind Math Play">
+      <img src="../assets/images/logo.svg" alt="" width="36" height="36">
+      <span>Mind Math Play</span>
+    </a>
+    <span class="page-label">MATH GAMES ARCADE</span>
+    <a class="home-link" href="../" aria-label="Về trang chủ">×</a>
+  </header>
+
+  <main class="games-shell">
+    <aside class="game-rail">
+      <div class="rail-intro">
+        <p class="eyebrow">ARCADE TOÁN HỌC</p>
+        <h1>Chơi để<br>hiểu. Ghép để<br>đột phá.</h1>
+        <p>Mỗi trò chơi biến một ý tưởng toán học thành phản xạ, lực và chuyển động.</p>
+      </div>
+      <nav class="game-list" aria-label="Danh sách trò chơi">
+        <button class="game-tab active" type="button" data-game="suika">
+          <span>01</span>
+          <strong>Suika Math</strong>
+          <i>Ghép ký hiệu</i>
+        </button>
+        <button class="game-tab" type="button" data-game="2048">
+          <span>02</span>
+          <strong>Math 2048</strong>
+          <i>Ghép lũy thừa 2</i>
+        </button>
+        <button class="game-tab" type="button" data-game="slash">
+          <span>03</span>
+          <strong>Slash the Proof</strong>
+          <i>Chia đều diện tích</i>
+        </button>
+        <button class="game-tab" type="button" data-game="sigma">
+          <span>04</span>
+          <strong>Sigma Sling</strong>
+          <i>Bắn phá phương trình</i>
+        </button>
+        <button class="game-tab" type="button" data-game="vector">
+          <span>05</span>
+          <strong>Vector Drift</strong>
+          <i>Cộng mũi tên lực</i>
+        </button>
+        <button class="game-tab" type="button" data-game="orbit">
+          <span>06</span>
+          <strong>Orbit Keeper</strong>
+          <i>Giữ vững quỹ đạo</i>
+        </button>
+      </nav>
+    </aside>
+
+    <section class="game-space" aria-label="Trung tâm trò chơi toán học">
+      <div class="game-panel active" id="suika-panel">
+        <div class="game-heading">
+          <div>
+            <p class="eyebrow">GAME 01 · MATTER PHYSICS</p>
+            <h2 id="game-title">Suika Math</h2>
+            <p>Ghép hai ký hiệu cùng cấp để tiến hóa đến ký hiệu <strong>∞</strong>. Đừng để vật thể tràn qua vạch đỏ.</p>
+          </div>
+          <div class="game-heading-actions">
+            <button class="sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Tắt âm thanh">
+              <span id="sound-icon" aria-hidden="true">♫</span>
+              <span id="sound-label">Âm thanh</span>
+            </button>
+            <button class="restart-button" id="restart-button" type="button">
+              <span>↻</span> Chơi lại
+            </button>
+          </div>
+        </div>
+
+        <div class="play-layout">
+          <div class="stage-frame">
+            <canvas id="suika-canvas" aria-label="Trò chơi ghép ký hiệu Suika Math"></canvas>
+            <div class="drop-guide" id="drop-guide" aria-hidden="true"></div>
+            <div class="game-message" id="game-message" hidden>
+              <span class="message-kicker">JAR OVERFLOW</span>
+              <strong>Lọ đã tràn!</strong>
+              <p id="final-score">Điểm của bạn: 0</p>
+              <button id="play-again-button" type="button">Thử lần nữa</button>
+            </div>
+            <div class="aim-hint">DI CHUYỂN ĐỂ CĂN · NHẤP ĐỂ THẢ</div>
+          </div>
+
+          <aside class="score-panel" aria-label="Bảng điểm">
+            <div class="score-card score-primary">
+              <span>ĐIỂM</span>
+              <strong id="score">0</strong>
+              <small id="score-flash">THẢ KÝ HIỆU ĐẦU TIÊN</small>
+            </div>
+            <div class="score-row">
+              <div class="score-card">
+                <span>KỶ LỤC</span>
+                <strong id="best-score">0</strong>
+              </div>
+              <div class="score-card next-card">
+                <span>TIẾP THEO</span>
+                <strong id="next-symbol">+</strong>
+              </div>
+            </div>
+            <div class="evolution-card">
+              <div class="card-label">
+                <span>CHUỖI TIẾN HÓA</span>
+                <strong id="evolution-progress">1 / 11</strong>
+              </div>
+              <ol class="evolution-list" id="evolution-list"></ol>
+            </div>
+            <div class="how-card">
+              <span class="card-label-text">CÁCH CHƠI</span>
+              <p><b>01</b> Di chuyển chuột hoặc chạm để căn vị trí.</p>
+              <p><b>02</b> Nhấp để thả; hai ký hiệu giống nhau sẽ hợp nhất.</p>
+              <p><b>03</b> Lên cấp liên tiếp để tạo combo và điểm lớn.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="game-panel" id="2048-panel" aria-labelledby="game-2048-title" hidden>
+        <div class="game-heading">
+          <div>
+            <p class="eyebrow">GAME 02 · NUMBER MERGE</p>
+            <h2 id="game-2048-title">Math 2048</h2>
+            <p>Trượt các ô cùng giá trị vào nhau để nhân đôi lũy thừa. Chinh phục <strong>2048</strong>.</p>
+          </div>
+          <button class="restart-button" id="restart-2048" type="button">
+            <span>↻</span> Ván mới
+          </button>
+        </div>
+        <div class="math-2048-layout">
+          <div class="board-shell">
+            <div class="math-2048-board" id="math-2048-board" role="grid" aria-label="Bàn chơi Math 2048"></div>
+            <div class="board-banner" id="board-banner" hidden>
+              <span id="board-banner-kicker">RẤT HAY!</span>
+              <strong id="board-banner-title">Bạn đã chạm 2048</strong>
+              <div>
+                <button type="button" id="keep-playing">Tiếp tục</button>
+                <button type="button" id="try-again-2048">Chơi lại</button>
+              </div>
+            </div>
+          </div>
+          <aside class="score-panel math-2048-panel" aria-label="Điểm Math 2048">
+            <div class="score-row">
+              <div class="score-card score-primary">
+                <span>ĐIỂM</span>
+                <strong id="score-2048">0</strong>
+              </div>
+              <div class="score-card score-primary">
+                <span>KỶ LỤC</span>
+                <strong id="best-2048">0</strong>
+              </div>
+            </div>
+            <div class="score-card target-card">
+              <span>MỤC TIÊU</span>
+              <strong>2<sup>11</sup></strong>
+              <small>2048</small>
+            </div>
+            <div class="how-card">
+              <span class="card-label-text">CÁCH CHƠI</span>
+              <p><b>↑ ↓</b> Dùng phím mũi tên hoặc WASD.</p>
+              <p><b>VUỐT</b> Trượt ngón tay để di chuyển.</p>
+              <p><b>2ⁿ</b> Hai ô giống nhau hợp thành giá trị gấp đôi.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="game-panel mini-game-panel" id="slash-panel" hidden>
+        <div class="game-heading">
+          <div><p class="eyebrow">GAME 03 · POLYGON SLICING</p><h2>Slash the Proof</h2><p>Kéo một đường laser cắt hình thành hai phần càng gần tỷ lệ mục tiêu càng tốt.</p></div>
+          <button class="restart-button" id="restart-slash" type="button"><span>↻</span> Hình mới</button>
+        </div>
+        <div class="mini-layout">
+          <div class="stage-frame mini-stage"><canvas id="slash-canvas" aria-label="Slash the Proof"></canvas><div class="game-readout" id="slash-readout">KÉO QUA HÌNH ĐỂ CHÉM</div></div>
+          <aside class="score-panel">
+            <div class="score-card score-primary"><span>MỤC TIÊU</span><strong id="slash-target">50 : 50</strong><small>ĐỘ CHÍNH XÁC CÀNG CAO CÀNG TỐT</small></div>
+            <div class="score-card"><span>KẾT QUẢ</span><strong id="slash-result">—</strong></div>
+            <div class="score-card"><span>ĐIỂM CHUỖI</span><strong id="slash-streak">0</strong></div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="game-panel mini-game-panel" id="sigma-panel" hidden>
+        <div class="game-heading">
+          <div><p class="eyebrow">GAME 04 · CATAPULT PHYSICS</p><h2>Sigma Sling</h2><p>Kéo Mr. Sigma ra sau rồi thả để đánh sập các khối <strong>x</strong> phía bên kia.</p></div>
+          <button class="restart-button" id="restart-sigma" type="button"><span>↻</span> Màn mới</button>
+        </div>
+        <div class="mini-layout">
+          <div class="stage-frame mini-stage"><canvas id="sigma-canvas" aria-label="Sigma Sling"></canvas><div class="game-readout" id="sigma-readout">KÉO · CĂN GÓC · THẢ</div></div>
+          <aside class="score-panel">
+            <div class="score-card score-primary"><span>LƯỢT BẮN</span><strong id="sigma-shots">0</strong><small>PHÁ ÍT THÁP NHẤT CÓ THỂ</small></div>
+            <div class="score-card"><span>ẨN SỐ CÒN LẠI</span><strong id="sigma-targets">0</strong></div>
+            <div class="how-card ammo-card">
+              <span class="card-label-text">CHỌN ĐẠN · BẤM GIỮA KHÔNG TRUNG</span>
+              <div class="ammo-options" aria-label="Loại đạn Sigma Sling">
+                <button type="button" class="active" data-ammo="Σ">Σ</button>
+                <button type="button" data-ammo="√">√</button>
+                <button type="button" data-ammo="∞">∞</button>
+                <button type="button" data-ammo="!">!</button>
+              </div>
+              <p><b>Σ</b> Nặng và công phá lớn.</p><p><b>√</b> Tách 3 mảnh.</p><p><b>∞</b> Xuyên qua một lớp chắn.</p><p><b>!</b> Nổ sóng xung kích.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="game-panel mini-game-panel" id="vector-panel" hidden>
+        <div class="game-heading">
+          <div><p class="eyebrow">GAME 05 · FORCE VECTORS</p><h2>Vector Drift</h2><p>Kéo để đặt mũi tên lực, cộng vector vận tốc và đưa phi thuyền qua mê cung.</p></div>
+          <button class="restart-button" id="restart-vector" type="button"><span>↻</span> Bay lại</button>
+        </div>
+        <div class="mini-layout">
+          <div class="stage-frame mini-stage"><canvas id="vector-canvas" aria-label="Vector Drift"></canvas><div class="game-readout" id="vector-readout">KÉO ĐỂ ĐẶT LỰC →</div></div>
+          <aside class="score-panel">
+            <div class="score-card score-primary"><span>NĂNG LƯỢNG</span><strong id="vector-energy">0 / 5</strong></div>
+            <div class="score-card"><span>LỰC ĐÃ ĐẶT</span><strong id="vector-forces">0</strong></div>
+            <div class="how-card"><span class="card-label-text">MẸO</span><p><b>F</b> Mũi tên dài tạo lực mạnh.</p><p><b>+</b> Các lực cộng bằng quy tắc hình bình hành.</p><p><b>!</b> Rời tường sẽ bắt đầu lại.</p></div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="game-panel mini-game-panel" id="orbit-panel" hidden>
+        <div class="game-heading">
+          <div><p class="eyebrow">GAME 06 · N-BODY GRAVITY</p><h2>Orbit Keeper</h2><p>Kéo từ biên để phóng các hạt số quanh hố đen, giữ chúng trên quỹ đạo.</p></div>
+          <button class="restart-button" id="restart-orbit" type="button"><span>↻</span> Vũ trụ mới</button>
+        </div>
+        <div class="mini-layout">
+          <div class="stage-frame mini-stage"><canvas id="orbit-canvas" aria-label="Orbit Keeper"></canvas><div class="game-readout" id="orbit-readout">KÉO ĐỂ PHÓNG HẠT</div></div>
+          <aside class="score-panel">
+            <div class="score-card score-primary"><span>COMBO</span><strong id="orbit-score">0</strong><small>MỖI VÒNG QUAY +100</small></div>
+            <div class="score-card"><span>HẠT ĐANG BAY</span><strong id="orbit-count">0</strong></div>
+            <div class="how-card"><span class="card-label-text">HẤP DẪN</span><p><b>0</b> Càng gần tâm, lực hút càng mạnh.</p><p><b>→</b> Tốc độ ngang tạo quỹ đạo tròn.</p><p><b>∞</b> Càng nhiều hạt, nhiễu loạn càng lớn.</p></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../vendor/matter.min.js"></script>
+  <script type="module" src="math-games.js"></script>
+</body>
+</html>

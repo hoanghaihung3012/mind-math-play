@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Build colorful bands of mathematical symbols and play seamless morphing loops.">
+  <meta name="description" content="Explore SpectrumVerse52's Math Symbols Band characters, official casts, remakes and specials in customizable morphing loops.">
   <meta name="theme-color" content="#05091e">
   <title>Math Symbol Bands · Mind Math Play</title>
   <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&family=Noto+Sans+Yi&family=STIX+Two+Math&display=swap">
   <link rel="stylesheet" href="../shared/css/base.css">
   <link rel="stylesheet" href="symbol-bands.css">
 </head>
@@ -30,16 +30,19 @@
   <main class="app">
     <aside class="library" aria-label="Symbol library">
       <div class="library-head">
-        <p class="eyebrow">BUILD YOUR BAND</p>
-        <h1>Pick the symbols.</h1>
-        <p>Select a band, then tap symbols to add them to its loop.</p>
+        <p class="eyebrow"><a href="https://www.youtube.com/@SpectrumVerse52" target="_blank" rel="noopener noreferrer">@SPECTRUMVERSE52</a></p>
+        <h1>Pick the characters.</h1>
+        <p>Select a band, then tap characters to customize its loop.</p>
       </div>
 
-      <div class="band-tabs" id="band-tabs" role="tablist" aria-label="Choose a band"></div>
+      <div class="band-picker">
+        <label for="band-select">CHOOSE A BAND</label>
+        <select id="band-select"></select>
+      </div>
 
       <div class="symbol-search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg>
-        <input id="symbol-search" type="search" placeholder="Search symbols" autocomplete="off" aria-label="Search symbols">
+        <input id="symbol-search" type="search" placeholder="Search characters" autocomplete="off" aria-label="Search characters">
       </div>
 
       <div class="filter-row" id="filters" aria-label="Filter symbol library">
@@ -48,6 +51,7 @@
         <button class="filter" type="button" data-filter="greek">Greek</button>
         <button class="filter" type="button" data-filter="logic">Logic</button>
         <button class="filter" type="button" data-filter="sets">Sets</button>
+        <button class="filter" type="button" data-filter="functions">Functions</button>
       </div>
 
       <div class="symbol-grid" id="symbol-grid" aria-label="Available symbols"></div>
@@ -57,7 +61,7 @@
       <div class="studio-head">
         <div>
           <p class="eyebrow">LIVE MORPH STAGE</p>
-          <h2 id="studio-title">Four bands. Infinite loops.</h2>
+          <h2 id="studio-title">SpectrumVerse52's bands.</h2>
         </div>
         <div class="speed-control">
           <span>Speed</span>
@@ -71,7 +75,7 @@
       <div class="transport">
         <div class="transport-copy">
           <span id="transport-state">READY TO MORPH</span>
-          <strong id="transport-detail">4 bands · 16 symbols</strong>
+          <strong id="transport-detail">Official casts · custom loops</strong>
         </div>
         <div class="transport-actions">
           <button class="sound-button" id="sound" type="button" aria-label="Mute sound" aria-pressed="true">
@@ -83,7 +87,7 @@
               <path d="M5 9v6h4l5 4V5L9 9H5zM17 9l5 6M22 9l-5 6"></path>
             </svg>
           </button>
-          <button class="play-button" id="play" type="button" aria-label="Play all bands">
+          <button class="play-button" id="play" type="button" aria-label="Play morph">
             <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6z"></path></svg>
             <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"></path></svg>
             <span>Play morph</span>
