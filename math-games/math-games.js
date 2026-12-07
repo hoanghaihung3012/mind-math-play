@@ -51,6 +51,14 @@ class GameAudio {
     this.supported = Boolean(AudioContext);
     this.AudioContext = AudioContext;
     this.lastImpact = 0;
+    this.ambientTimer = 0;
+    this.ambientStep = 0;
+    this.ambientNotes = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 293.66, 349.23, 440.00],
+      [174.61, 261.63, 329.63, 392.00],
+      [196.00, 293.66, 392.00, 493.88],
+    ];
     try {
       this.muted = localStorage.getItem('mmp_suika_muted') === 'true';
     } catch {}
@@ -61,10 +69,11 @@ class GameAudio {
     if (!this.context) {
       this.context = new this.AudioContext();
       this.master = this.context.createGain();
-      this.master.gain.value = .48;
+      this.master.gain.value = .34;
       this.master.connect(this.context.destination);
     }
     if (this.context.state === 'suspended') this.context.resume();
+    this.startAmbient();
   }
 
   tone(frequency, duration, options = {}) {
@@ -90,6 +99,50 @@ class GameAudio {
     oscillator.stop(start + duration + .03);
   }
 
+  piano(frequency, duration = 1.8, options = {}) {
+    if (this.muted || !this.context) return;
+    const { delay = 0, volume = .028 } = options;
+    const start = this.context.currentTime + delay;
+    [
+      { ratio: 1, gain: 1, decay: 1 },
+      { ratio: 2, gain: .16, decay: .55 },
+      { ratio: 3, gain: .055, decay: .34 },
+    ].forEach((partial) => {
+      const oscillator = this.context.createOscillator();
+      const gain = this.context.createGain();
+      oscillator.type = partial.ratio === 1 ? 'triangle' : 'sine';
+      oscillator.frequency.setValueAtTime(frequency * partial.ratio, start);
+      oscillator.detune.setValueAtTime((partial.ratio - 1) * 1.6, start);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume * partial.gain, start + .018);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + duration * partial.decay);
+      oscillator.connect(gain);
+      gain.connect(this.master);
+      oscillator.start(start);
+      oscillator.stop(start + duration + .05);
+    });
+  }
+
+  startAmbient() {
+    if (this.muted || !this.context || this.ambientTimer) return;
+    const playPhrase = () => {
+      if (this.muted || !this.context) return;
+      const chord = this.ambientNotes[this.ambientStep % this.ambientNotes.length];
+      this.piano(chord[0] / 2, 3.4, { volume: .017 });
+      this.piano(chord[2], 2.6, { delay: .72, volume: .022 });
+      this.piano(chord[3], 2.3, { delay: 2.05, volume: .017 });
+      this.piano(chord[1] * 2, 2.1, { delay: 3.45, volume: .012 });
+      this.ambientStep++;
+      this.ambientTimer = window.setTimeout(playPhrase, 5600);
+    };
+    playPhrase();
+  }
+
+  stopAmbient() {
+    window.clearTimeout(this.ambientTimer);
+    this.ambientTimer = 0;
+  }
+
   impact(strength) {
     const now = performance.now();
     if (this.muted || !this.context || now - this.lastImpact < 72) return;
@@ -105,22 +158,20 @@ class GameAudio {
 
   merge(level, combo) {
     this.unlock();
-    const base = 300 * 2 ** (Math.min(level, 10) / 12);
+    const base = 392 * 2 ** (Math.min(level, 10) / 24);
     const notes = level === 10 ? [base, base * 1.25, base * 1.5, base * 2] : [base, base * 1.25, base * 1.5];
     notes.forEach((frequency, index) => {
-      this.tone(frequency, .18 + index * .02, {
-        delay: index * .055,
-        volume: .08 + Math.min(combo, 5) * .009,
-        type: index === 0 ? 'triangle' : 'sine',
+      this.piano(frequency, .9 + index * .08, {
+        delay: index * .12,
+        volume: .035 + Math.min(combo, 5) * .004,
       });
     });
-    this.tone(90, .16, { volume: .055, type: 'sine', endFrequency: 55 });
   }
 
   reset() {
     this.unlock();
-    this.tone(330, .08, { volume: .055 });
-    this.tone(494, .1, { delay: .07, volume: .055 });
+    this.piano(293.66, 1.2, { volume: .028 });
+    this.piano(440, 1.15, { delay: .34, volume: .024 });
   }
 
   gameOver() {
@@ -132,6 +183,7 @@ class GameAudio {
 
   toggle() {
     this.muted = !this.muted;
+    if (this.muted) this.stopAmbient();
     if (!this.muted) {
       this.unlock();
       this.tone(660, .1, { volume: .055 });
@@ -997,12 +1049,13 @@ function canvasSetup(id) {
   document.querySelector('#restart-slash').addEventListener('click', resetSlash);
 
   const sigma = canvasSetup('#sigma-canvas');
-  const sigmaState = { engine: null, projectile: null, blocks: [], targets: [], dragging: false, anchor: null, aim: null, shots: 0, ammo: 'Σ', abilityUsed: false, lastShotAt: 0, reloading: false };
+  const sigmaState = { engine: null, projectile: null, blocks: [], targets: [], dragging: false, anchor: null, aim: null, shots: 0, ammo: 'Σ', abilityUsed: false, lastShotAt: 0, reloading: false, levelWidth: 0, levelHeight: 0 };
 
     function loadSigmaProjectile() {
       if (!sigmaState.engine || !sigmaState.anchor) return;
       sigmaState.projectile = Bodies.circle(sigmaState.anchor.x, sigmaState.anchor.y, 25, { density: .004, restitution: .35, friction: .2 });
       sigmaState.projectile.plugin.symbol = sigmaState.ammo;
+      sigmaState.projectile.plugin.kind = 'sigma-projectile';
       Composite.add(sigmaState.engine.world, sigmaState.projectile);
       Body.setStatic(sigmaState.projectile, true);
       sigmaState.dragging = false;
@@ -1013,6 +1066,8 @@ function canvasSetup(id) {
 
   function makeSigmaLevel() {
     if (!sigma.width) return;
+    sigmaState.levelWidth = sigma.width;
+    sigmaState.levelHeight = sigma.height;
     sigmaState.engine = Engine.create({ gravity: { x: 0, y: 1, scale: .001 } });
     const floor = Bodies.rectangle(sigma.width / 2, sigma.height - 25, sigma.width, 50, { isStatic: true });
     sigmaState.anchor = { x: Math.max(80, sigma.width * .18), y: sigma.height * .64 };
@@ -1068,6 +1123,7 @@ function canvasSetup(id) {
           density: .003, restitution: .42, friction: .15,
         });
         fragment.plugin.symbol = '·';
+        fragment.plugin.kind = 'sigma-fragment';
         const speed = Math.hypot(projectile.velocity.x, projectile.velocity.y);
         const direction = Math.atan2(projectile.velocity.y, projectile.velocity.x) + angle;
         Body.setVelocity(fragment, { x: Math.cos(direction) * speed * 1.15, y: Math.sin(direction) * speed * 1.15 });
@@ -1130,12 +1186,53 @@ function canvasSetup(id) {
 
   function drawSigma() {
     if (activeGame !== 'sigma') return;
-    if (!sigmaState.engine) makeSigmaLevel();
+    if (!sigmaState.engine || sigmaState.levelWidth !== sigma.width || sigmaState.levelHeight !== sigma.height) makeSigmaLevel();
     Engine.update(sigmaState.engine, 16.666);
     const { ctx, width, height } = sigma;
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = 'rgba(53,212,236,.06)';
     ctx.fillRect(0, height - 50, width, 1);
+
+    const leftTip = { x: sigmaState.anchor.x - 34, y: sigmaState.anchor.y - 25 };
+    const rightTip = { x: sigmaState.anchor.x + 34, y: sigmaState.anchor.y - 25 };
+    const pouch = sigmaState.projectile?.isStatic
+      ? sigmaState.projectile.position
+      : sigmaState.anchor;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = 'rgba(53,212,236,.28)';
+    ctx.strokeStyle = '#8b5a3c';
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.moveTo(leftTip.x, leftTip.y);
+    ctx.lineTo(sigmaState.anchor.x, sigmaState.anchor.y + 38);
+    ctx.lineTo(rightTip.x, rightTip.y);
+    ctx.moveTo(sigmaState.anchor.x, sigmaState.anchor.y + 38);
+    ctx.lineTo(sigmaState.anchor.x + 5, height - 58);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#d99a63';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(leftTip.x, leftTip.y);
+    ctx.lineTo(sigmaState.anchor.x, sigmaState.anchor.y + 38);
+    ctx.lineTo(rightTip.x, rightTip.y);
+    ctx.moveTo(sigmaState.anchor.x, sigmaState.anchor.y + 38);
+    ctx.lineTo(sigmaState.anchor.x + 5, height - 58);
+    ctx.stroke();
+
+    ctx.strokeStyle = sigmaState.dragging ? '#ffad4c' : '#c47c4a';
+    ctx.lineWidth = sigmaState.dragging ? 4 : 3;
+    ctx.beginPath();
+    ctx.moveTo(leftTip.x, leftTip.y);
+    ctx.lineTo(pouch.x, pouch.y);
+    ctx.lineTo(rightTip.x, rightTip.y);
+    ctx.stroke();
+    ctx.restore();
+
     if (sigmaState.dragging) {
       ctx.strokeStyle = 'rgba(53,212,236,.45)';
       ctx.lineWidth = 2;
@@ -1147,22 +1244,23 @@ function canvasSetup(id) {
       ctx.setLineDash([]);
     }
     for (const body of Composite.allBodies(sigmaState.engine.world)) {
-      if (body.isStatic) continue;
+      if (body.isStatic && body !== sigmaState.projectile) continue;
       const symbol = body.plugin.symbol;
       ctx.save();
       ctx.translate(body.position.x, body.position.y);
       ctx.rotate(body.angle);
       const isTarget = symbol === 'x';
-      const isProjectile = body === sigmaState.projectile || symbol === '·';
+      const isProjectile = body.plugin.kind === 'sigma-projectile';
+      const isFragment = body.plugin.kind === 'sigma-fragment';
       const color = isTarget ? '#ff5f78' : isProjectile ? '#35d4ec' : '#ffad4c';
-      ctx.shadowBlur = isProjectile ? 22 : 12;
+      ctx.shadowBlur = isProjectile || isFragment ? 22 : 12;
       ctx.shadowColor = color;
       ctx.strokeStyle = color;
       ctx.fillStyle = isTarget ? 'rgba(255,95,120,.12)' : 'rgba(255,173,76,.09)';
       ctx.lineWidth = 1.5;
-      if (isProjectile) {
+      if (isProjectile || isFragment) {
         ctx.beginPath();
-        ctx.arc(0, 0, 25, 0, Math.PI * 2);
+        ctx.arc(0, 0, isFragment ? 10 : 25, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       } else {
@@ -1170,7 +1268,7 @@ function canvasSetup(id) {
         ctx.strokeRect(-19, -19, 38, 38);
       }
       ctx.fillStyle = color;
-      ctx.font = `400 ${isProjectile ? 29 : 22}px "DM Serif Display", Georgia`;
+      ctx.font = `400 ${isProjectile ? 29 : isFragment ? 14 : 22}px "DM Serif Display", Georgia`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(symbol, 0, 2);

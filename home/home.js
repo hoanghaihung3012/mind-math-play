@@ -55,6 +55,96 @@ try { savedLanguage = localStorage.getItem('mmp_language'); } catch {}
 let language = supportedLanguage(new URLSearchParams(location.search).get('lang') || savedLanguage);
 let musicEnabled = false;
 
+const FORMULAS = [
+  {
+    html: '<span class="eq-a">e<sup>iπ</sup></span><span class="eq-op">+</span><span class="eq-b">1</span><span class="eq-op">=</span><span class="eq-c">0</span>',
+    en: "Euler's identity: e to the power i pi plus one equals zero",
+    vi: 'Đồng nhất thức Euler: e mũ i pi cộng một bằng không',
+    nameEn: "Euler's identity",
+    nameVi: 'Đồng nhất thức Euler',
+  },
+  {
+    html: '<span class="eq-a">a<sup>2</sup></span><span class="eq-op">+</span><span class="eq-b">b<sup>2</sup></span><span class="eq-op">=</span><span class="eq-c">c<sup>2</sup></span>',
+    en: 'Pythagorean theorem: a squared plus b squared equals c squared',
+    vi: 'Định lý Pythagoras: a bình cộng b bình bằng c bình',
+    nameEn: 'Pythagorean theorem',
+    nameVi: 'Định lý Pythagoras',
+  },
+  {
+    html: '<span class="eq-a">φ</span><span class="eq-op">=</span><span class="eq-b">1 + √5</span><span class="eq-op">/</span><span class="eq-c">2</span>',
+    en: 'The golden ratio phi equals one plus root five divided by two',
+    vi: 'Tỉ lệ vàng phi bằng một cộng căn năm chia hai',
+    nameEn: 'Golden ratio',
+    nameVi: 'Tỉ lệ vàng',
+  },
+  {
+    html: '<span class="eq-a">e</span><span class="eq-op">=</span><span class="eq-b">Σ</span><span class="eq-op">1/n!</span>',
+    en: 'Euler number e equals the sum of one over n factorial',
+    vi: 'Số e bằng tổng một chia giai thừa n',
+    nameEn: "Euler's number",
+    nameVi: 'Số Euler',
+    compact: true,
+  },
+  {
+    html: '<span class="eq-a">∫</span><span class="eq-b">e<sup>−x²</sup> dx</span><span class="eq-op">=</span><span class="eq-c">√π</span>',
+    en: 'The Gaussian integral of e to minus x squared equals the square root of pi',
+    vi: 'Tích phân Gaussian e mũ âm x bình bằng căn pi',
+    nameEn: 'Gaussian integral',
+    nameVi: 'Tích phân Gaussian',
+    compact: true,
+  },
+  {
+    html: '<span class="eq-a">F̂(ω)</span><span class="eq-op">=</span><span class="eq-b">∫ f(t)e<sup>−iωt</sup>dt</span>',
+    en: 'The Fourier transform of f at omega',
+    vi: 'Biến đổi Fourier của f tại omega',
+    nameEn: 'Fourier transform',
+    nameVi: 'Biến đổi Fourier',
+    compact: true,
+  },
+];
+let formulaIndex = 0;
+let formulaTimer;
+const formulaDisplay = document.querySelector('#formula-display');
+const formulaName = document.querySelector('#formula-name');
+
+function renderFormula(index, direction = 1, immediate = false) {
+  const formula = FORMULAS[index];
+  const update = () => {
+    formulaDisplay.innerHTML = formula.html;
+    formulaDisplay.classList.toggle('formula-compact', Boolean(formula.compact));
+    formulaDisplay.setAttribute('aria-label', formula[language]);
+    formulaName.textContent = language === 'vi' ? formula.nameVi : formula.nameEn;
+    formulaName.classList.remove('formula-leaving');
+    formulaDisplay.classList.remove('formula-leaving', 'formula-entering');
+    if (!immediate) {
+      formulaDisplay.style.setProperty('--formula-direction', direction);
+      formulaDisplay.classList.add('formula-entering');
+    }
+  };
+  if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) update();
+  else {
+    formulaDisplay.classList.add('formula-leaving');
+    formulaName.classList.add('formula-leaving');
+    window.setTimeout(update, 300);
+  }
+}
+
+function moveFormula(direction) {
+  formulaIndex = (formulaIndex + direction + FORMULAS.length) % FORMULAS.length;
+  renderFormula(formulaIndex, direction);
+  restartFormulaTimer();
+}
+
+function restartFormulaTimer() {
+  window.clearInterval(formulaTimer);
+  formulaTimer = window.setInterval(() => {
+    if (!document.hidden) moveFormula(1);
+  }, 5000);
+}
+
+renderFormula(0, 1, true);
+restartFormulaTimer();
+
 function applyLanguage(next) {
   language = supportedLanguage(next);
   document.documentElement.lang = language;
@@ -70,6 +160,7 @@ function applyLanguage(next) {
     : 'See it. Hear it.<br>Play with it.';
   document.querySelector('#language-toggle').setAttribute('aria-label', language === 'vi' ? 'Đổi sang tiếng Anh' : 'Switch to Vietnamese');
   updateMusicCopy();
+  renderFormula(formulaIndex, 1, true);
   try { localStorage.setItem('mmp_language', language); } catch {}
 }
 
@@ -123,7 +214,7 @@ function noteFrequency(note) {
   const match = note.match(/^([A-G])(b?)(\d)$/);
   if (!match) return 440;
   const semitone = NOTE_OFFSETS[match[1]] + (match[2] ? -1 : 0) + (Number(match[3]) - 4) * 12;
-  return 440 * (2 ** (semitone / 12));
+  return 440 * (2 ** ((semitone + 2) / 12));
 }
 
 function updateMusicCopy() {
@@ -136,20 +227,25 @@ function updateMusicCopy() {
   button.querySelector('span').textContent = COPY[language][musicEnabled ? 'musicOn' : 'musicOff'];
 }
 
-function playBellNote(note, startsAt, duration) {
+function playPianoNote(note, startsAt, duration) {
   if (!note || !audioContext || !musicGain) return;
   const frequency = noteFrequency(note);
-  for (const [ratio, volume, type] of [[1, .48, 'sine'], [2, .12, 'triangle'], [3, .045, 'sine']]) {
+  for (const [ratio, volume, decay, type] of [
+    [1, .42, 1, 'triangle'],
+    [2, .1, .62, 'sine'],
+    [3, .035, .38, 'sine'],
+  ]) {
     const oscillator = audioContext.createOscillator();
     const envelope = audioContext.createGain();
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(frequency * ratio, startsAt);
     envelope.gain.setValueAtTime(.0001, startsAt);
-    envelope.gain.exponentialRampToValueAtTime(volume, startsAt + .018);
-    envelope.gain.exponentialRampToValueAtTime(.0001, startsAt + duration);
+    envelope.gain.exponentialRampToValueAtTime(volume, startsAt + .006);
+    envelope.gain.exponentialRampToValueAtTime(volume * .18, startsAt + Math.min(.16, duration * .28));
+    envelope.gain.exponentialRampToValueAtTime(.0001, startsAt + Math.max(.25, duration * decay));
     oscillator.connect(envelope).connect(musicGain);
     oscillator.start(startsAt);
-    oscillator.stop(startsAt + duration + .03);
+    oscillator.stop(startsAt + Math.max(.28, duration * decay) + .03);
   }
 }
 
@@ -159,8 +255,8 @@ function scheduleMusic() {
   while (nextNoteAt < lookAhead) {
     const entry = MUSIC_NOTES[melodyIndex % MUSIC_NOTES.length];
     const beat = entry?.[1] ?? .5;
-    if (entry) playBellNote(entry[0], nextNoteAt, Math.max(.24, beat * .74));
-    nextNoteAt += beat * .62;
+    if (entry) playPianoNote(entry[0], nextNoteAt, Math.max(.5, beat * 1.45));
+    nextNoteAt += beat * .96;
     melodyIndex += 1;
   }
 }
@@ -175,7 +271,7 @@ async function setMusic(next) {
       musicGain.connect(audioContext.destination);
     }
     musicGain.gain.cancelScheduledValues(audioContext.currentTime);
-    musicGain.gain.setTargetAtTime(.09, audioContext.currentTime, .03);
+    musicGain.gain.setTargetAtTime(.075, audioContext.currentTime, .05);
     melodyIndex = 0;
     nextNoteAt = audioContext.currentTime + .08;
     scheduleMusic();
