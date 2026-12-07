@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Six interactive math and physics simulations: symbols, primes, balances, waves, pi collisions and chaos.">
+  <meta name="theme-color" content="#05091e">
+  <title>Math Physics Lab · Mind Math Play</title>
+  <link rel="icon" href="../assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../shared/css/base.css">
+  <link rel="stylesheet" href="math-physics.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Mind Math Play home">
+      <img src="../assets/images/logo.svg" alt="" width="36" height="36">
+      <span>Mind Math Play</span>
+    </a>
+    <span class="page-label">MATH PHYSICS LAB</span>
+    <div class="top-actions">
+      <button class="quiet-button" id="pause-button" type="button" aria-pressed="false">Tạm dừng</button>
+      <button class="quiet-button" id="reset-button" type="button">Làm lại</button>
+      <a class="home-link" href="../" aria-label="Quay về trang chủ">×</a>
+    </div>
+  </header>
+
+  <main class="lab-shell">
+    <aside class="experiment-rail">
+      <div class="rail-intro">
+        <p class="eyebrow">6 THÍ NGHIỆM TƯƠNG TÁC</p>
+        <h1>Toán học<br>có trọng lực.</h1>
+        <p>Chạm, kéo, thả và cảm nhận các quy luật vận hành.</p>
+      </div>
+      <nav class="experiment-list" aria-label="Choose an experiment">
+        <button class="experiment-tab active" type="button" data-experiment="symbols">
+          <span>01</span><strong>Symbol Sandpit</strong><i>+ ∞ π</i>
+        </button>
+        <button class="experiment-tab" type="button" data-experiment="primes">
+          <span>02</span><strong>Prime Cluster</strong><i>2 · 3 · 5</i>
+        </button>
+        <button class="experiment-tab" type="button" data-experiment="balance">
+          <span>03</span><strong>Equation Balance</strong><i>2x + 3 = 11</i>
+        </button>
+        <button class="experiment-tab" type="button" data-experiment="springs">
+          <span>04</span><strong>Harmonic Web</strong><i>∿ ♫ ∿</i>
+        </button>
+        <button class="experiment-tab" type="button" data-experiment="pi">
+          <span>05</span><strong>Pi Collision</strong><i>3.14159…</i>
+        </button>
+        <button class="experiment-tab" type="button" data-experiment="chaos">
+          <span>06</span><strong>Chaos & Orbits</strong><i>π · e · φ</i>
+        </button>
+      </nav>
+    </aside>
+
+    <section class="experiment-space" aria-live="polite">
+      <div class="experiment-head">
+        <div>
+          <p class="eyebrow" id="experiment-kicker">HỘP CÁT TRỌNG LỰC</p>
+          <h2 id="experiment-title">Math Symbol Sandpit</h2>
+          <p id="experiment-description">Thả ký hiệu xuống hố cát, đổi trọng lực và để nam châm ở chuột kéo chúng bay.</p>
+        </div>
+        <div class="experiment-badge" id="experiment-badge">CANVAS PHYSICS</div>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="physics-canvas" aria-label="Interactive physics experiment"></canvas>
+        <div class="stage-overlay" id="stage-overlay"></div>
+        <div class="stage-hint" id="stage-hint">Nhấn vào sân để thả ký hiệu</div>
+      </div>
+
+      <section class="control-deck" id="control-deck" aria-label="Simulation controls"></section>
+    </section>
+  </main>
+
+  <script src="../vendor/d3/d3.min.js"></script>
+  <script type="module" src="math-physics.js"></script>
+</body>
+</html>

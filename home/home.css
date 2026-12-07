@@ -234,6 +234,16 @@ h1 {
 .christmas-visual i:nth-of-type(1) { left: 47px; top: 39px; color: #ff4d5e; background: currentColor; }
 .christmas-visual i:nth-of-type(2) { left: 67px; top: 55px; color: #f5c04a; background: currentColor; }
 .christmas-visual i:nth-of-type(3) { left: 40px; top: 64px; color: #ddf3ff; background: currentColor; }
+.feature-physics { border-color: rgba(185,140,255,.25); }
+.feature-physics:hover { border-color: rgba(185,140,255,.58); }
+.physics-visual { background: radial-gradient(circle at 50% 50%, rgba(185,140,255,.18), transparent 56%); }
+.physics-ring { position: absolute; inset: 16px 27px; border: 1px solid rgba(53,212,236,.7); border-radius: 50%; transform: rotate(-18deg); }
+.physics-ring::after { content: ""; position: absolute; inset: 9px -13px; border: 1px solid rgba(88,224,165,.5); border-radius: 50%; transform: rotate(55deg); }
+.physics-core { position: absolute; inset: 0; display: grid; place-items: center; color: #f3d48f; font: italic 400 31px/1 var(--serif); text-shadow: 0 0 14px rgba(255,173,76,.5); }
+.physics-visual i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 9px currentColor; }
+.physics-visual i:nth-of-type(1) { left: 25px; top: 22px; color: var(--cyan); }
+.physics-visual i:nth-of-type(2) { right: 22px; top: 43px; color: var(--green); background: currentColor; }
+.physics-visual i:nth-of-type(3) { left: 35px; bottom: 17px; color: var(--orange); background: currentColor; }
 .math-orbit { position: absolute; right: 18px; top: 19%; display: grid; gap: 36px; color: rgba(125,180,211,.13); font: 32px var(--serif); }
 .math-orbit span:nth-child(2) { font-size: 52px; }
 
