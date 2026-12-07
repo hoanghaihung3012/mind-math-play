@@ -67,7 +67,13 @@
       </div>
 
       <div class="presets-wrap">
-        <p class="label" data-i18n="tryThese">Try these</p>
+        <div class="preset-head">
+          <p class="label" data-i18n="tryThese">Try these</p>
+          <div class="preset-tabs" role="group" aria-label="Preset difficulty">
+            <button type="button" class="preset-tab" data-level="simple" aria-pressed="true" data-i18n="simple">Simple</button>
+            <button type="button" class="preset-tab" data-level="complex" aria-pressed="false" data-i18n="complex">Complex</button>
+          </div>
+        </div>
         <div class="presets" id="presets"></div>
       </div>
 
@@ -84,12 +90,16 @@
         </label>
         <div class="field">
           <span class="row"><b data-i18n="tone">Tone</b>
-            <span class="mini-seg" role="radiogroup" aria-label="Tone">
-              <button type="button" role="radio" aria-checked="true" data-tone="bright" data-i18n="bright">Bright</button>
-              <button type="button" role="radio" aria-checked="false" data-tone="soft" data-i18n="soft">Soft</button>
-            </span>
           </span>
-          <small data-i18n="toneHelp">Bright is a buzzy, square-like tone. Soft is easier on headphones.</small>
+          <div class="tone-grid" role="radiogroup" aria-label="Tone">
+            <button type="button" role="radio" aria-checked="true" data-tone="bright" data-i18n="bright">Bright</button>
+            <button type="button" role="radio" aria-checked="false" data-tone="soft" data-i18n="soft">Soft</button>
+            <button type="button" role="radio" aria-checked="false" data-tone="pure" data-i18n="pure">Pure</button>
+            <button type="button" role="radio" aria-checked="false" data-tone="triangle" data-i18n="triangle">Triangle</button>
+            <button type="button" role="radio" aria-checked="false" data-tone="pulse" data-i18n="pulse">Pulse</button>
+            <button type="button" role="radio" aria-checked="false" data-tone="organ" data-i18n="organ">Organ</button>
+          </div>
+          <small data-i18n="toneHelp">Choose a waveform to hear the same function with a different character.</small>
         </div>
         <p class="pitch-note" data-i18n="pitchNote">Low values sound at 100 Hz, high values at 2000 Hz.</p>
         <button class="btn" id="btn-save" type="button">

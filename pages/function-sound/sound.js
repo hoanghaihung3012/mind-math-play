@@ -52,8 +52,15 @@ export function noteName(hz) {
 // One oscillator sample for a phase, per timbre.
 function voice(phase, timbre) {
   const s = Math.sin(phase);
-  if (timbre === 'soft') return 1.4 * (0.8 * s + 0.2 * Math.sin(2 * phase));
-  return 0.92 * Math.tanh(6 * s) + 0.08 * s;   // bright, square-like but rounded corners
+  if (timbre === 'soft') return 1.3 * (0.85 * s + 0.15 * Math.sin(2 * phase));
+  if (timbre === 'pure') return s;
+  if (timbre === 'triangle') return (2 / Math.PI) * Math.asin(s);
+  if (timbre === 'pulse') return Math.sin(phase % (2 * Math.PI)) >= 0 ? 0.72 : -0.72;
+  if (timbre === 'organ') {
+    return 0.62 * s + 0.31 * Math.sin(2 * phase) + 0.22 * Math.sin(3 * phase)
+      + 0.12 * Math.sin(4 * phase) + 0.07 * Math.sin(5 * phase);
+  }
+  return 0.92 * Math.tanh(6 * s) + 0.08 * s;
 }
 
 export function renderSweep(f, { a, b, polar, lo, hi, seconds, timbre, rate }) {

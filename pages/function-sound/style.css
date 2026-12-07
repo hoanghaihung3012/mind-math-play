@@ -103,13 +103,11 @@ math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", math; 
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 3px; background: var(--fill-1);
   margin: 4px var(--gutter) 8px;
 }
-.seg button, .mini-seg button {
+.seg button {
   border: 0; background: transparent; color: var(--ink-2); font-weight: 700; font-size: 14px; padding: 8px 10px; border-radius: 10px;
   transition: background 0.2s, color 0.2s;
 }
-.seg button[aria-checked="true"], .mini-seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 6px rgb(0 0 0 / 0.18); }
-.mini-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--fill-2); }
-.mini-seg button { font-size: 13px; padding: 5px 12px; border-radius: 8px; }
+.seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 6px rgb(0 0 0 / 0.18); }
 
 /* ── formula field ── */
 .formula {
@@ -163,7 +161,15 @@ math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", math; 
 
 /* ── presets ── */
 .presets-wrap { padding: 8px 0 0; min-width: 0; }
-.label { margin: 0 var(--gutter) 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.preset-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 var(--gutter) 6px; }
+.label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.preset-tabs { display: flex; gap: 4px; padding: 2px; border-radius: 999px; background: var(--fill-1); }
+.preset-tab {
+  border: 0; border-radius: 999px; padding: 5px 10px; background: transparent; color: var(--ink-3);
+  font: 600 11px/1 var(--font-ui); transition: background .2s, color .2s;
+}
+.preset-tab[aria-pressed="true"] { background: var(--fill-3); color: var(--ink); }
+.preset-tab:hover { color: var(--ink); }
 .presets {
   display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--gutter) 2px;
   mask-image: linear-gradient(to right, #000 88%, transparent);
@@ -245,6 +251,15 @@ math { font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", math; 
 .field output { font-family: var(--font-math); color: var(--ink-2); }
 .field small { color: var(--ink-3); font-size: 12.5px; line-height: 1.4; }
 .field input[type="range"] { width: 100%; accent-color: var(--magenta); }
+.tone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.tone-grid button {
+  min-height: 34px; border: 1px solid var(--line); border-radius: 9px; background: var(--fill-1);
+  color: var(--ink-2); font: 600 12px/1 var(--font-ui); transition: background .2s, color .2s, border-color .2s;
+}
+.tone-grid button:hover { background: var(--fill-3); color: var(--ink); }
+.tone-grid button[aria-checked="true"] {
+  color: var(--ink); border-color: var(--magenta); background: rgb(158 123 232 / .12);
+}
 .pitch-note { color: var(--ink-3); font-size: 12.5px; margin: 4px 0 12px; }
 .btn {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px;

@@ -8,8 +8,10 @@ const $$ = (sel) => [...document.querySelectorAll(sel)];
 const COPY = {
   en: {
     cartesian: 'y = f(x)', polar: 'Polar r(θ)', from: 'from', to: 'to', tryThese: 'Try these',
+    simple: 'Simple', complex: 'Complex',
     sound: 'Sound', length: 'Length', tone: 'Tone', bright: 'Bright', soft: 'Soft',
-    toneHelp: 'Bright is a buzzy, square-like tone. Soft is easier on headphones.',
+    pure: 'Pure', triangle: 'Triangle', pulse: 'Pulse', organ: 'Organ',
+    toneHelp: 'Choose a waveform to hear the same function with a different character.',
     pitchNote: 'Low values sound at 100 Hz, high values at 2000 Hz.',
     saveSound: 'Save sound (.wav)', dragHint: 'Drag across the graph to play it by hand',
     random: 'Random', loop: 'Loop', play: 'Play', stop: 'Stop',
@@ -20,8 +22,10 @@ const COPY = {
   },
   vi: {
     cartesian: 'y = f(x)', polar: 'Cực r(θ)', from: 'từ', to: 'đến', tryThese: 'Thử công thức',
+    simple: 'Đơn giản', complex: 'Phức tạp',
     sound: 'Âm thanh', length: 'Thời lượng', tone: 'Âm sắc', bright: 'Sáng', soft: 'Êm',
-    toneHelp: 'Âm sáng hơi rít và vuông hơn. Âm êm dễ nghe hơn khi dùng tai nghe.',
+    pure: 'Thuần', triangle: 'Tam giác', pulse: 'Xung', organ: 'Organ',
+    toneHelp: 'Chọn dạng sóng để nghe cùng một hàm số với âm sắc khác nhau.',
     pitchNote: 'Giá trị thấp phát ở 100 Hz, giá trị cao phát ở 2000 Hz.',
     saveSound: 'Lưu âm thanh (.wav)', dragHint: 'Kéo trên đồ thị để phát bằng tay',
     random: 'Ngẫu nhiên', loop: 'Lặp lại', play: 'Phát', stop: 'Dừng',
@@ -40,6 +44,9 @@ const PRESET_NAMES = {
     Cardioid: 'Hình tim', Limaçon: 'Đường xoắn', Star: 'Ngôi sao', Spiral: 'Xoắn ốc',
     Clover: 'Cỏ ba lá', Butterfly: 'Con bướm', Circle: 'Đường tròn', Petal: 'Cánh hoa',
     Gear: 'Bánh răng', Sunflower: 'Hoa hướng dương', 'Wave Ring': 'Vòng sóng',
+    Interference: 'Giao thoa', 'Tangled Wave': 'Sóng đan xen', 'Wave Tower': 'Tháp sóng',
+    'Nested Wave': 'Sóng lồng nhau', 'Riemann Wave': 'Sóng Riemann',
+    'Fractal Wave': 'Sóng phân hình', 'Jagged Heart': 'Trái tim gợn sóng',
   },
 };
 
@@ -63,6 +70,13 @@ const PRESETS = {
     { name: 'Exponential', f: 'e^x', a: '-2', b: '3' },
     { name: 'Bounce', f: '|sin(x)|', a: '-2pi', b: '2pi' },
     { name: 'Ripple', f: 'sin(5x)/(1 + 0.2x^2)', a: '-5', b: '5' },
+    { name: 'Interference', f: '2sin(x)sin(20x)', a: '-2pi', b: '2pi', level: 'complex' },
+    { name: 'Tangled Wave', f: 'tan(sin(x)) + sin(tan(x))', a: '-1.4', b: '1.4', level: 'complex' },
+    { name: 'Wave Tower', f: 'sin(x^3)/cos(2x)', a: '-1.4', b: '1.4', level: 'complex' },
+    { name: 'Nested Wave', f: 'sin(e^(x^2))/x', a: '0.05', b: '2.5', level: 'complex' },
+    { name: 'Riemann Wave', f: 'sum(n, 1, 24, sin(n^2 x)/n^2)', a: '-pi', b: 'pi', level: 'complex', seconds: 5 },
+    { name: 'Fractal Wave', f: 'sum(n, 0, 12, cos(3^n pi x)/2^n)', a: '-1', b: '1', level: 'complex', seconds: 5 },
+    { name: 'Jagged Heart', f: 'x^(2/3) + 0.9sqrt(3.3 - x^2)sin(16pi x)', a: '-1.8', b: '1.8', level: 'complex' },
   ],
   r: [
     { name: 'Rose', f: '3cos(4θ)', a: '0', b: '2pi' },
@@ -98,6 +112,7 @@ const S = {
   text: { x: 'x^2', r: '3cos(4θ)' },
   range: { x: ['-2', '2'], r: ['0', '2pi'] },
   preset: 'Parabola',
+  presetGroup: 'simple',
   seconds: 3,
   tone: 'bright',
   loop: false,
@@ -239,7 +254,14 @@ $('#keys').addEventListener('click', (e) => {
 
 // ── presets & modes ──
 function renderPresets() {
-  $('#presets').innerHTML = PRESETS[S.mode]
+  const presets = PRESETS[S.mode];
+  const complexAvailable = presets.some((p) => p.level === 'complex');
+  const complexTab = $('.preset-tab[data-level="complex"]');
+  complexTab.hidden = !complexAvailable;
+  if (!complexAvailable) S.presetGroup = 'simple';
+  $$('.preset-tab').forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.level === S.presetGroup)));
+  $('#presets').innerHTML = presets
+    .filter((p) => (p.level || 'simple') === S.presetGroup)
     .map((p) => `<button type="button" class="chip" aria-pressed="${p.name === S.preset}" data-p="${p.name}">${PRESET_NAMES[S.language]?.[p.name] || p.name}</button>`)
     .join('');
 }
@@ -258,6 +280,7 @@ function usePreset(p) {
   S.text[S.mode] = p.f;
   S.range[S.mode] = [p.a, p.b];
   S.preset = p.name;
+  S.presetGroup = p.level || 'simple';
   if (p.seconds) setSeconds(p.seconds);
   syncInputs();
   update({ animate: true });
@@ -266,11 +289,16 @@ $('#presets').addEventListener('click', (e) => {
   const chip = e.target.closest('.chip');
   if (chip) { usePreset(PRESETS[S.mode].find((p) => p.name === chip.dataset.p)); play(); }
 });
+$$('.preset-tab').forEach((tab) => tab.addEventListener('click', () => {
+  S.presetGroup = tab.dataset.level;
+  renderPresets();
+}));
 $$('.seg button').forEach((btn) => btn.addEventListener('click', () => {
   if (S.mode === btn.dataset.mode) return;
   stop();
   S.mode = btn.dataset.mode;
   S.preset = PRESETS[S.mode].find((p) => p.f === S.text[S.mode])?.name ?? null;
+  S.presetGroup = PRESETS[S.mode].find((p) => p.name === S.preset)?.level || 'simple';
   syncInputs();
   update({ animate: true });
 }));
@@ -313,9 +341,9 @@ function setSeconds(v) {
   invalidateAudio();
 }
 $('#in-dur').addEventListener('input', (e) => { setSeconds(e.target.value); stop(); });
-$$('.mini-seg button').forEach((btn) => btn.addEventListener('click', () => {
+$$('.tone-grid button').forEach((btn) => btn.addEventListener('click', () => {
   S.tone = btn.dataset.tone;
-  $$('.mini-seg button').forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
+  $$('.tone-grid button').forEach((b) => b.setAttribute('aria-checked', String(b === btn)));
   invalidateAudio();
   if (playing) { stop(); play(); }
 }));
@@ -404,6 +432,20 @@ $('#btn-loop').addEventListener('click', () => {
 
 // play by hand: a live oscillator follows the pointer
 let scrubbing = false, osc = null, oscGain = null;
+function setLiveVoice(oscillator) {
+  const harmonics = {
+    pulse: [0, 1, 0, 1 / 3, 0, 1 / 5, 0, 1 / 7],
+    organ: [0, 1, 0.5, 0.35, 0.2, 0.12],
+  }[S.tone];
+  if (harmonics) {
+    oscillator.setPeriodicWave(ac.createPeriodicWave(
+      new Float32Array(harmonics.length),
+      new Float32Array(harmonics),
+    ));
+    return;
+  }
+  oscillator.type = S.tone === 'triangle' ? 'triangle' : (S.tone === 'bright' ? 'square' : 'sine');
+}
 function scrub(p) {
   if (!S.fn || !S.info?.ok) return;
   const ctx = audio();
@@ -412,7 +454,7 @@ function scrub(p) {
     stop();
     scrubbing = true;
     osc = ctx.createOscillator();
-    osc.type = S.tone === 'soft' ? 'sine' : 'square';
+    setLiveVoice(osc);
     oscGain = ctx.createGain();
     oscGain.gain.value = 0;
     osc.connect(oscGain).connect(ctx.destination);
@@ -423,7 +465,8 @@ function scrub(p) {
   const hz = pitchOf(S.fn(x), S.info.lo, S.info.hi, S.mode === 'r');
   const now = ctx.currentTime;
   if (hz) osc.frequency.setTargetAtTime(hz, now, 0.015);
-  oscGain.gain.setTargetAtTime(hz ? (S.tone === 'soft' ? 0.35 : 0.12) : 0, now, 0.02);
+  const liveLevel = ['soft', 'pure'].includes(S.tone) ? 0.3 : 0.14;
+  oscGain.gain.setTargetAtTime(hz ? liveLevel : 0, now, 0.02);
   graph.setPlayhead(p);
   showReadout(p);
 }
@@ -469,6 +512,7 @@ function readHash() {
   S.range[S.mode] = [q.get('a') || '0', q.get('b') || '1'];
   if (q.has('s')) setSeconds(q.get('s'));
   S.preset = PRESETS[S.mode].find((p) => p.f === S.text[S.mode])?.name ?? null;
+  S.presetGroup = PRESETS[S.mode].find((p) => p.name === S.preset)?.level || 'simple';
   return true;
 }
 $('#btn-share').addEventListener('click', async () => {
